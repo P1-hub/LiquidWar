@@ -1,4 +1,4 @@
-package tommy_parfait.projet.cpoo;
+package tommy_parfait.projet.cpoo.main;
 
 public class Main {
     public static void main(String[] args) {

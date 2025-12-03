@@ -26,13 +26,13 @@ public class Pair<T, S> {
      * Retourne le premier élément de la paire
      * @return Le premier élément de la paire
      */
-    public T getFirst() { return fst; }
+    public final T getFirst() { return fst; }
 
     /**
      * Retourne le second élément de la paire
      * @return Le second élément de la paire
      */
-    public S getSecond() { return snd; }
+    public final S getSecond() { return snd; }
 
     @Override
     public boolean equals(Object other) {

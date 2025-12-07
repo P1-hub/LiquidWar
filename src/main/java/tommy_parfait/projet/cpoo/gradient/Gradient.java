@@ -7,7 +7,7 @@ import tommy_parfait.projet.cpoo.utils.Direction;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Gradient {
+public final class Gradient {
     private final int size;
     private final int[][] board;
 

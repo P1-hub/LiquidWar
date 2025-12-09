@@ -15,7 +15,7 @@ public class Main extends Application {
         StackPane root = new StackPane();
         root.getChildren().add(game);
 
-        Scene scene = new Scene(root, 400, 400);
+        Scene scene = new Scene(root, game.getWidth(), game.getWidth());
 
         primaryStage.setTitle("Liquid War");
         primaryStage.setScene(scene);

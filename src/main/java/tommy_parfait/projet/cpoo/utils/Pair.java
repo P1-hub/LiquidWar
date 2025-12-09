@@ -26,13 +26,13 @@ public class Pair<T, S> {
      * Retourne le premier élément de la paire
      * @return Le premier élément de la paire
      */
-    public T getFirst() { return fst; }
+    public final T getFirst() { return fst; }
 
     /**
      * Retourne le second élément de la paire
      * @return Le second élément de la paire
      */
-    public S getSecond() { return snd; }
+    public final S getSecond() { return snd; }
 
     @Override
     public boolean equals(Object other) {
@@ -54,6 +54,16 @@ public class Pair<T, S> {
      */
     public boolean equals(T fst, S snd) {
         return this.fst.equals(fst) && this.snd.equals(snd);
+    }
+
+    /**
+     * Crée une nouvelle pair à partir de deux éléments
+     * @param a La première composante
+     * @param b La deuxième composante
+     * @return Une pair contenant les deux éléments
+     */
+    public static <A, B> Pair<A, B> of(A a, B b) {
+        return new Pair<>(a, b);
     }
 
     @Override

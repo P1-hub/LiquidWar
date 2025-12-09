@@ -1,16 +1,17 @@
 package tommy_parfait.projet.cpoo.gradient;
 
+import tommy_parfait.projet.cpoo.elements.Curseur;
+import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
-import tommy_parfait.projet.cpoo.utils.Pair;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class Gradient {
+public final class Gradient {
     private final int size;
-    private int[][] board;
+    private final int[][] board;
 
-    public Gradient(int size) {
+    private Gradient(int size) {
         this.size = size;
         board = new int[size][size];
 
@@ -25,30 +26,55 @@ public class Gradient {
         return x >= 0 && x < size && y >= 0 && y < size;
     }
 
-    public void calculateGradient(int startingX, int startingY) {
+    public boolean isWithinBounds(Coordonnees coords) {
+        return isWithinBounds(coords.getX(), coords.getY());
+    }
+
+    public void calculerGradiant(int startingX, int startingY) {
         if (!isWithinBounds(startingX, startingY)) throw new IllegalArgumentException("Les coordonnées de départ sont en dehors du tableau!");
 
         board[startingX][startingY] = 0;
 
-        calculerProchaineEtape(List.of(new Pair<>(startingX, startingY)));
+        calculerProchaineEtape(List.of(Coordonnees.of(startingX, startingY)));
     }
 
-    private void calculerProchaineEtape(List<Pair<Integer, Integer>> aCalculer) {
-        ArrayList<Pair<Integer, Integer>> prochaine = new ArrayList<>();
+    public void calculerGradiant(Curseur curseur) {
+        if (!isWithinBounds(curseur.centre())) throw new IllegalArgumentException("Les coordonnées de départ sont en dehors du tableau!");
+        int rad = (int) Math.ceil(curseur.radius());
+        ArrayList<Coordonnees> startingCoords = new ArrayList<>();
 
-        for (Pair<Integer, Integer> pair : aCalculer) {
-            int x = pair.getFirst();
-            int y = pair.getSecond();
+        for (int dx = -rad; dx <= rad; dx++) {
+            for (int dy = -rad; dy <= rad; dy++) {
+                int nx = curseur.centre().getX() + dx;
+                int ny = curseur.centre().getY() + dy;
+
+                if (!isWithinBounds(nx, ny)) continue;
+                if (!curseur.estDedans(nx, ny)) continue;
+
+                startingCoords.add(Coordonnees.of(nx, ny));
+                board[nx][ny] = 0;
+            }
+        }
+
+        calculerProchaineEtape(startingCoords);
+    }
+
+    private void calculerProchaineEtape(List<Coordonnees> aCalculer) {
+        ArrayList<Coordonnees> prochaine = new ArrayList<>();
+
+        for (Coordonnees pair : aCalculer) {
+            int x = pair.getX();
+            int y = pair.getY();
 
             for (Direction direction : Direction.values()) {
                 int nx = x + direction.dx;
                 int ny = y + direction.dy;
                 if (!isWithinBounds(nx, ny)) continue;
+                if (board[nx][ny] != -1) continue;
 
-                if (board[nx][ny] == -1) {
-                    prochaine.add(new Pair<>(nx, ny));
-                    board[nx][ny] = board[x][y] + 1;
-                }
+                prochaine.add(Coordonnees.of(nx, ny));
+                board[nx][ny] = board[x][y] + 1;
+
             }
         }
 
@@ -57,5 +83,17 @@ public class Gradient {
 
     public int[][] getGradient() {
         return board;
+    }
+
+    public static int[][] of(int size, Curseur c) {
+        Gradient g = new Gradient(size);
+        g.calculerGradiant(c);
+        return g.getGradient();
+    }
+
+    public static int[][] of(int size, int startingX, int startingY) {
+        Gradient g = new Gradient(size);
+        g.calculerGradiant(startingX, startingY);
+        return g.getGradient();
     }
 }

@@ -81,19 +81,23 @@ public final class Gradient {
         if (!prochaine.isEmpty()) calculerProchaineEtape(prochaine);
     }
 
-    public int[][] getGradient() {
-        return board;
+    public int getValeurGradient(Coordonnees c) {
+        return board[c.getY()][c.getX()];
     }
 
-    public static int[][] of(int size, Curseur c) {
+    public int getValeurGradient(int x, int y) {
+        return board[y][x];
+    }
+
+    public static Gradient of(int size, Curseur c) {
         Gradient g = new Gradient(size);
         g.calculerGradiant(c);
-        return g.getGradient();
+        return g;
     }
 
-    public static int[][] of(int size, int startingX, int startingY) {
+    public static Gradient of(int size, int startingX, int startingY) {
         Gradient g = new Gradient(size);
         g.calculerGradiant(startingX, startingY);
-        return g.getGradient();
+        return g;
     }
 }

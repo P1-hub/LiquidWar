@@ -74,7 +74,21 @@ public class LiquidWar extends Canvas {
         gc.setFill(Color.BLACK);
         gc.fillRect(0, 0, getWidth(), getHeight());
 
-        // TODO: Dessiner les curseurs des équipes
-        // TODO: Dessiner toutes les particules
+        for (Particule p : particules) {
+            gc.setFill(p.getCouleurRendu());
+            gc.fillRect(p.getPosition().getX(), p.getPosition().getY(), 1, 1);
+        }
+
+        for (Team t : teams) {
+            Curseur c = t.getCurseur();
+            gc.setStroke(t.getCouleur());
+            gc.setLineWidth(2);
+            gc.strokeOval(
+                c.centre().getX() - c.radius(), 
+                c.centre().getY() - c.radius(), 
+                c.radius() * 2, 
+                c.radius() * 2
+            );
+        }
     }
 }

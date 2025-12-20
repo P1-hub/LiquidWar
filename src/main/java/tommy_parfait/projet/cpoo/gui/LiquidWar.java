@@ -32,7 +32,27 @@ public class LiquidWar extends Canvas {
     }
 
     private void initialiserJeu() {
-        // TODO: Créer Equipes Particules
+        teams = new ArrayList<>();
+        teams.add(new Team("Bleu", Color.CYAN, Coordonnees.of(100, 100)));
+        teams.add(new Team("Rouge", Color.RED, Coordonnees.of(300, 300)));
+
+        particules = new ArrayList<>();
+        grilleOccupation = new Particule[SIZE][SIZE];
+
+        Random rand = new Random();
+        for (Team t : teams) {
+            for (int i = 0; i < 1000; i++) {
+                int x, y;
+                do {
+                    x = rand.nextInt(SIZE);
+                    y = rand.nextInt(SIZE);
+                } while (grilleOccupation[x][y] != null);
+
+                Particule p = new Particule(Coordonnees.of(x, y), t);
+                particules.add(p);
+                grilleOccupation[x][y] = p;
+            }
+        }
     }
 
     private void initialiserControles() {

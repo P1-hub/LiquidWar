@@ -1,6 +1,6 @@
 package tommy_parfait.projet.cpoo.elements;
 
-public class Grille {
+public final class Grille {
     private final int size;
     private final Element[][] grille;
 
@@ -11,6 +11,19 @@ public class Grille {
 
     public Element getCase(int x, int y) {
         return grille[y][x];
+    }
+
+    public void setCase(int x, int y, Element element) {
+        grille[y][x] = element;
+    }
+
+    public int getSize() {
+        return size;
+    }
+
+    public boolean estMur(int x, int y) {
+        Element element = getCase(x, y);
+        return element != null && element.estMur();
     }
 
 

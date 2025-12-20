@@ -1,6 +1,7 @@
 package tommy_parfait.projet.cpoo.gradient;
 
 import tommy_parfait.projet.cpoo.elements.Curseur;
+import tommy_parfait.projet.cpoo.elements.Grille;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
 
@@ -10,9 +11,11 @@ import java.util.List;
 public final class Gradient {
     private final int size;
     private final int[][] board;
+    private final Grille grille;
 
-    private Gradient(int size) {
-        this.size = size;
+    private Gradient(Grille g) {
+        this.grille = g;
+        this.size = g.getSize();
         board = new int[size][size];
 
         for (int i = 0; i < size; i++) {
@@ -35,7 +38,7 @@ public final class Gradient {
 
         board[startingX][startingY] = 0;
 
-        calculerProchaineEtape(List.of(Coordonnees.of(startingX, startingY)));
+        calculerProchaineEtape(List.of(Coordonnees.of(startingX, startingY)), 1);
     }
 
     public void calculerGradiant(Curseur curseur) {
@@ -56,10 +59,10 @@ public final class Gradient {
             }
         }
 
-        calculerProchaineEtape(startingCoords);
+        calculerProchaineEtape(startingCoords, 1);
     }
 
-    private void calculerProchaineEtape(List<Coordonnees> aCalculer) {
+    private void calculerProchaineEtape(List<Coordonnees> aCalculer, int n) {
         ArrayList<Coordonnees> prochaine = new ArrayList<>();
 
         for (Coordonnees pair : aCalculer) {
@@ -73,12 +76,14 @@ public final class Gradient {
                 if (board[nx][ny] != -1) continue;
 
                 prochaine.add(Coordonnees.of(nx, ny));
-                board[nx][ny] = board[x][y] + 1;
+                int value = grille.estMur(nx, ny) ? Integer.MIN_VALUE : n;
+
+                board[nx][ny] = value;
 
             }
         }
 
-        if (!prochaine.isEmpty()) calculerProchaineEtape(prochaine);
+        if (!prochaine.isEmpty()) calculerProchaineEtape(prochaine, n + 1);
     }
 
     public int getValeurGradient(Coordonnees c) {
@@ -89,15 +94,19 @@ public final class Gradient {
         return board[y][x];
     }
 
-    public static Gradient of(int size, Curseur c) {
-        Gradient g = new Gradient(size);
-        g.calculerGradiant(c);
-        return g;
+    public int[][] getBoard() {
+        return board;
     }
 
-    public static Gradient of(int size, int startingX, int startingY) {
-        Gradient g = new Gradient(size);
-        g.calculerGradiant(startingX, startingY);
-        return g;
+    public static Gradient of(Grille g, Curseur c) {
+        Gradient gradiant = new Gradient(g);
+        gradiant.calculerGradiant(c);
+        return gradiant;
+    }
+
+    public static Gradient of(Grille g, int startingX, int startingY) {
+        Gradient gradiant = new Gradient(g);
+        gradiant.calculerGradiant(startingX, startingY);
+        return gradiant;
     }
 }

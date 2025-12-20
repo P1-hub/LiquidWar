@@ -61,9 +61,13 @@ public class LiquidWar extends Canvas {
     }
 
     private void update() {
-        // TODO: Recalculer les gradients (Chemins)
-        // TODO: Gérer grille d'occupation
-        // TODO: Déplacer les particules
+        for (Team t : teams) {
+            t.recalculerGradient(SIZE);
+        }
+
+        for (Particule p : particules) {
+            p.agir(p.getEquipe().getGradient(), grilleOccupation);
+        }
     }
 
     private void render() {

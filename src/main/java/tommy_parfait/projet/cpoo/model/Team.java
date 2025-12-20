@@ -1,12 +1,8 @@
 package tommy_parfait.projet.cpoo.model;
 
 import javafx.scene.paint.Color;
-import tommy_parfait.projet.cpoo.elements.Curseur;
 import tommy_parfait.projet.cpoo.gradient.Gradient;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Représente une équipe dans Liquid War

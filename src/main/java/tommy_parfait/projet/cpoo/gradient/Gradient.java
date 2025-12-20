@@ -1,7 +1,7 @@
 package tommy_parfait.projet.cpoo.gradient;
 
-import tommy_parfait.projet.cpoo.elements.Curseur;
-import tommy_parfait.projet.cpoo.elements.Grille;
+import tommy_parfait.projet.cpoo.model.Curseur;
+import tommy_parfait.projet.cpoo.model.Grille;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
 

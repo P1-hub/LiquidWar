@@ -1,4 +1,6 @@
-package tommy_parfait.projet.cpoo.elements;
+package tommy_parfait.projet.cpoo.model;
+
+import tommy_parfait.projet.cpoo.elements.Element;
 
 public final class Grille {
     private final int size;
@@ -25,8 +27,4 @@ public final class Grille {
         Element element = getCase(x, y);
         return element != null && element.estMur();
     }
-
-
-
-
 }

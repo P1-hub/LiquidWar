@@ -1,4 +1,4 @@
-package tommy_parfait.projet.cpoo.elements;
+package tommy_parfait.projet.cpoo.model;
 
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 

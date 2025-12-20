@@ -8,7 +8,7 @@ import javafx.scene.input.MouseEvent;
 import tommy_parfait.projet.cpoo.model.Particule;
 import tommy_parfait.projet.cpoo.model.Team;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
-import tommy_parfait.projet.cpoo.elements.Curseur;
+import tommy_parfait.projet.cpoo.model.Curseur;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;

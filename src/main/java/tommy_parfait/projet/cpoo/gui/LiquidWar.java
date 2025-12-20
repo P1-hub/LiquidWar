@@ -5,10 +5,22 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.input.MouseEvent;
 
+import tommy_parfait.projet.cpoo.model.Particule;
+import tommy_parfait.projet.cpoo.model.Team;
+import tommy_parfait.projet.cpoo.utils.Coordonnees;
+import tommy_parfait.projet.cpoo.elements.Curseur;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
 public class LiquidWar extends Canvas {
 
     private static final int SIZE = 400;
     private final GraphicsContext gc;
+
+    private List<Team> teams;
+    private List<Particule> particules;
+    private Particule[][] grilleOccupation;
 
     public LiquidWar() {
         super(SIZE, SIZE);

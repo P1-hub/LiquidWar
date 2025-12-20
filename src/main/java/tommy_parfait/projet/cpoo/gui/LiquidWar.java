@@ -21,6 +21,7 @@ public class LiquidWar extends Canvas {
     private List<Team> teams;
     private List<Particule> particules;
     private Particule[][] grilleOccupation;
+    private Team teamDeplace = null;
 
     public LiquidWar() {
         super(SIZE, SIZE);
@@ -57,15 +58,27 @@ public class LiquidWar extends Canvas {
 
     private void initialiserControles() {
         this.setOnMousePressed((MouseEvent e) -> {
-            if (e.isPrimaryButtonDown()) {
-                teams.get(0).mettreAJourCurseur(Coordonnees.of((int) e.getX(), (int) e.getY()));
+            teamDeplace = null;
+            
+            int mouseX = (int) e.getX();
+            int mouseY = (int) e.getY();
+
+            for (Team t : teams) {
+                if (t.getCurseur().estDedans(mouseX, mouseY)) {
+                    teamDeplace = t;
+                    break;
+                }
             }
         });
 
         this.setOnMouseDragged((MouseEvent e) -> {
-            if (e.isPrimaryButtonDown()) {
-                teams.get(0).mettreAJourCurseur(Coordonnees.of((int) e.getX(), (int) e.getY()));
+            if (teamDeplace != null) {
+                teamDeplace.mettreAJourCurseur(Coordonnees.of((int) e.getX(), (int) e.getY()));
             }
+        });
+
+        this.setOnMouseReleased((MouseEvent e) -> {
+            teamDeplace = null;
         });
     }
 

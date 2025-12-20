@@ -38,13 +38,13 @@ public class LiquidWar extends Canvas {
     private void initialiserControles() {
         this.setOnMousePressed((MouseEvent e) -> {
             if (e.isPrimaryButtonDown()) {
-                // TODO: MAJ position de l'équipe
+                teams.get(0).mettreAJourCurseur(Coordonnees.of((int) e.getX(), (int) e.getY()));
             }
         });
 
         this.setOnMouseDragged((MouseEvent e) -> {
             if (e.isPrimaryButtonDown()) {
-                // MAJ position de l'équipe pendant le déplacement
+                teams.get(0).mettreAJourCurseur(Coordonnees.of((int) e.getX(), (int) e.getY()));
             }
         });
     }

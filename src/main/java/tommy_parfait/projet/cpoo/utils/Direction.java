@@ -20,5 +20,14 @@ public enum Direction {
         this.dx = dx;
         this.dy = dy;
     }
+
+    /**
+     * Fait un déplacement dans la direction du mouvement
+     * @param coords Les coordonnées
+     * @return Coordonnées après un déplacement dans la direction donnée
+     */
+    public Coordonnees deplace(Coordonnees coords) {
+        return coords.decale(this);
+    }
 }
 

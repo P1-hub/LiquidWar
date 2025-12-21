@@ -114,11 +114,10 @@ public class Particule implements Vulnerable {
     @Override
     public double recevoirDegats(double montant, Team nouvelAssaillant) {
         if (montant < 0) return -recevoirSoin(-montant);
-        if (nouvelAssaillant == null) return 0;
 
         double montantActuel = Math.min(energie, montant);
         this.energie -= montantActuel;
-        if (this.energie <= 0) {
+        if (this.energie <= 0 && nouvelAssaillant != null) {
             this.equipe = nouvelAssaillant;
             this.energie = ENERGIE_MIN;
         }

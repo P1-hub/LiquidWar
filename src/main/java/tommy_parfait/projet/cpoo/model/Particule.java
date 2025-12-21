@@ -11,7 +11,7 @@ import tommy_parfait.projet.cpoo.utils.Direction;
 /**
  * Représente une particule
  */
-public class Particule implements Vulnerable {
+public final class Particule implements Vulnerable {
     
     private Coordonnees position;
     private Team equipe;
@@ -128,6 +128,8 @@ public class Particule implements Vulnerable {
 
     @Override
     public double recevoirSoin(double montant) {
+        if (montant < 0) return -recevoirDegats(-montant, null);
+
         double montantActuel = Math.min(montant, ENERGIE_MAX - energie);
         this.energie += montantActuel;
 

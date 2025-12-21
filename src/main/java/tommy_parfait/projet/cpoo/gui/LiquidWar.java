@@ -10,6 +10,7 @@ import tommy_parfait.projet.cpoo.model.Particule;
 import tommy_parfait.projet.cpoo.model.Team;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.model.Curseur;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -74,13 +75,12 @@ public class LiquidWar extends Canvas {
 
         this.setOnMouseDragged((MouseEvent e) -> {
             if (teamDeplace != null) {
+                if (!grilleOccupation.estDedans((int) e.getX(), (int) e.getY())) return;
                 teamDeplace.mettreAJourCurseur(Coordonnees.of((int) e.getX(), (int) e.getY()));
             }
         });
 
-        this.setOnMouseReleased((MouseEvent e) -> {
-            teamDeplace = null;
-        });
+        this.setOnMouseReleased((MouseEvent e) -> teamDeplace = null);
     }
 
     private void lancerBoucleDeJeu() {

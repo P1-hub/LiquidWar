@@ -6,6 +6,7 @@ import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -34,8 +35,8 @@ public final class Gradient {
 
     /**
      * Savoir si des coordonnées sont dans les limites du tableau
-     * @param x
-     * @param y
+     * @param x Coordonnée x à tester
+     * @param y Coordonnée y à tester
      * @return {@code true} si les coordonnées sont dans le tableau, {@code false} sinon
      */
     public boolean isWithinBounds(int x, int y) {
@@ -53,8 +54,8 @@ public final class Gradient {
 
     /**
      * Calcule un gradiant à partir de coordonnées de départ
-     * @param startingX
-     * @param startingY
+     * @param startingX Coordonnée x de départ
+     * @param startingY Coordonnée y de départ
      */
     public void calculerGradiant(int startingX, int startingY) {
         if (!isWithinBounds(startingX, startingY)) throw new IllegalArgumentException("Les coordonnées de départ sont en dehors du tableau!");
@@ -138,6 +139,15 @@ public final class Gradient {
     public int getValeurGradient(int x, int y) {
         if (!isWithinBounds(x, y)) throw new IllegalArgumentException(String.format("Les coordonnées fournies (%d, %d) sont en dehors de la grille!", x, y));
         return board[x][y];
+    }
+
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        for (int[] line : board) {
+            sb.append(Arrays.toString(line));
+            sb.append("\n");
+        }
+        return sb.toString();
     }
 
     /**

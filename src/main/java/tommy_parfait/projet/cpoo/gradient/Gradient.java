@@ -1,7 +1,7 @@
 package tommy_parfait.projet.cpoo.gradient;
 
 import tommy_parfait.projet.cpoo.model.Curseur;
-import tommy_parfait.projet.cpoo.model.Grille;
+import tommy_parfait.projet.cpoo.grille.Grille;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
 
@@ -136,7 +136,7 @@ public final class Gradient {
      * @throws IllegalArgumentException si les coordonnées fournies sont en dehors du tableau
      */
     public int getValeurGradient(int x, int y) {
-        if (!isWithinBounds(x, y)) throw new IllegalArgumentException("Les coordonnées fournies sont en dehors du tableau!");
+        if (!isWithinBounds(x, y)) throw new IllegalArgumentException(String.format("Les coordonnées fournies (%d, %d) sont en dehors de la grille!", x, y));
         return board[x][y];
     }
 

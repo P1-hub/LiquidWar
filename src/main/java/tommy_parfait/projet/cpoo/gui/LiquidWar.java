@@ -5,7 +5,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.input.MouseEvent;
 
-import tommy_parfait.projet.cpoo.model.Grille;
+import tommy_parfait.projet.cpoo.grille.Grille;
 import tommy_parfait.projet.cpoo.model.Particule;
 import tommy_parfait.projet.cpoo.model.Team;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;

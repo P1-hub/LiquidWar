@@ -2,6 +2,7 @@ package tommy_parfait.projet.cpoo.model;
 
 import javafx.scene.paint.Color;
 import tommy_parfait.projet.cpoo.gradient.Gradient;
+import tommy_parfait.projet.cpoo.grille.Grille;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 
 /**

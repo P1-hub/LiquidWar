@@ -13,7 +13,7 @@ public class Team {
     private final String nom;
     private final Color couleur;
     private Curseur curseur;
-    private int[][] gradient;
+    private Gradient gradient;
 
     /**
      * Initialise une équipe avec une couleur et une position de départ pour son curseur
@@ -37,10 +37,10 @@ public class Team {
 
     /**
      * Recalcule le gradient de distance pour cette équipe en fonction de la position actuelle du curseur
-     * @param taillePlateau La taille de la grille de jeu
+     * @param grille La grille de jeu
      */
-    public void recalculerGradient(int taillePlateau) {
-        this.gradient = Gradient.of(taillePlateau, this.curseur);
+    public void recalculerGradient(Grille grille) {
+        this.gradient = Gradient.of(grille, this.curseur);
     }
 
     // Getters
@@ -56,7 +56,7 @@ public class Team {
         return curseur;
     }
 
-    public int[][] getGradient() {
+    public Gradient getGradient() {
         return gradient;
     }
 }

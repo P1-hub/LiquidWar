@@ -87,11 +87,11 @@ public final class Gradient {
     }
 
     public int getValeurGradient(Coordonnees c) {
-        return board[c.getY()][c.getX()];
+        return board[c.getX()][c.getY()];
     }
 
     public int getValeurGradient(int x, int y) {
-        return board[y][x];
+        return board[x][y];
     }
 
     public int[][] getBoard() {

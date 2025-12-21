@@ -5,6 +5,7 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.input.MouseEvent;
 
+import tommy_parfait.projet.cpoo.model.Grille;
 import tommy_parfait.projet.cpoo.model.Particule;
 import tommy_parfait.projet.cpoo.model.Team;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
@@ -20,7 +21,7 @@ public class LiquidWar extends Canvas {
 
     private List<Team> teams;
     private List<Particule> particules;
-    private Particule[][] grilleOccupation;
+    private Grille grilleOccupation;
     private Team teamDeplace = null;
 
     public LiquidWar() {
@@ -38,7 +39,7 @@ public class LiquidWar extends Canvas {
         teams.add(new Team("Rouge", Color.RED, Coordonnees.of(300, 300)));
 
         particules = new ArrayList<>();
-        grilleOccupation = new Particule[SIZE][SIZE];
+        grilleOccupation = new Grille(SIZE);
 
         Random rand = new Random();
         for (Team t : teams) {
@@ -47,11 +48,11 @@ public class LiquidWar extends Canvas {
                 do {
                     x = rand.nextInt(SIZE);
                     y = rand.nextInt(SIZE);
-                } while (grilleOccupation[x][y] != null);
+                } while (grilleOccupation.getCase(x, y) != null);
 
                 Particule p = new Particule(Coordonnees.of(x, y), t);
                 particules.add(p);
-                grilleOccupation[x][y] = p;
+                grilleOccupation.setCase(x, y, p);
             }
         }
     }
@@ -95,7 +96,7 @@ public class LiquidWar extends Canvas {
 
     private void update() {
         for (Team t : teams) {
-            t.recalculerGradient(SIZE);
+            t.recalculerGradient(grilleOccupation);
         }
 
         for (Particule p : particules) {

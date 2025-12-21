@@ -1,16 +1,16 @@
 package tommy_parfait.projet.cpoo.model;
 
 import javafx.scene.paint.Color;
+import tommy_parfait.projet.cpoo.elements.Element;
+import tommy_parfait.projet.cpoo.elements.Vulnerable;
+import tommy_parfait.projet.cpoo.gradient.Gradient;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Représente une particule
  */
-public class Particule {
+public class Particule implements Vulnerable {
     
     private Coordonnees position;
     private Team equipe;
@@ -31,10 +31,8 @@ public class Particule {
      * @param gradient Le gradient de distance de l'équipe actuelle
      * @param grilleOccupation La grille contenant les autres particules
      */
-    public void agir(int[][] gradient, Particule[][] grilleOccupation) {
-        int x = position.getX();
-        int y = position.getY();
-        int scoreActuel = gradient[x][y];
+    public void agir(Gradient gradient, Grille grilleOccupation) {
+        int scoreActuel = gradient.getValeurGradient(position);
 
         Direction meilleureDir = null;
         Direction bonneDir = null;
@@ -43,20 +41,19 @@ public class Particule {
         int minScore = Integer.MAX_VALUE;
 
         for (Direction d : Direction.values()) {
-            int nx = x + d.dx;
-            int ny = y + d.dy;
+            Coordonnees prochain = position.decale(d.dx, d.dy);
 
-            if (nx < 0 || nx >= gradient.length || ny < 0 || ny >= gradient[0].length || gradient[nx][ny] == -1) {
+            if (!grilleOccupation.estDedans(prochain) || gradient.getValeurGradient(prochain) == Integer.MIN_VALUE) {
                 continue;
             }
 
-            int scoreVoisin = gradient[nx][ny];
+            int scoreVoisin = gradient.getValeurGradient(prochain);
 
             if (scoreVoisin < minScore) {
                 minScore = scoreVoisin;
                 meilleureDir = d;
             }
-            if (scoreVoisin < scoreActuel && (bonneDir == null || scoreVoisin < gradient[x + bonneDir.dx][y + bonneDir.dy])) {
+            if (scoreVoisin < scoreActuel && (bonneDir == null || scoreVoisin < gradient.getValeurGradient(position.decale(bonneDir)))) {
                 bonneDir = d;
             }
             if (scoreVoisin == scoreActuel) {
@@ -73,52 +70,68 @@ public class Particule {
 
     }
 
-    private boolean tenterDeplacement(Direction d, Particule[][] grille) {
+    private boolean tenterDeplacement(Direction d, Grille grille) {
         if (d == null) return false;
-        int nx = position.getX() + d.dx;
-        int ny = position.getY() + d.dy;
+        Coordonnees nouv = position.decale(d);
         
-        if (grille[nx][ny] == null) {
-            grille[position.getX()][position.getY()] = null;
-            this.position = Coordonnees.of(nx, ny);
-            grille[nx][ny] = this;
+        if (grille.getCase(nouv) == null) {
+            grille.setCase(nouv, null);
+            this.position = nouv;
+            grille.setCase(nouv, this);
             return true;
         }
         return false;
     }
 
-    private boolean tenterAttaque(Direction d, Particule[][] grille) {
+    private boolean tenterAttaque(Direction d, Grille grille) {
         if (d == null) return false;
-        Particule cible = grille[position.getX() + d.dx][position.getY() + d.dy];
+        Element cible = grille.getCase(position.decale(d));
         
-        if (cible != null && cible.equipe != this.equipe) {
-            cible.recevoirDegats(TRANSFERT_RATIO, this.equipe);
-            this.energie = Math.min(ENERGIE_MAX, this.energie + TRANSFERT_RATIO);
+        if (cible instanceof Vulnerable particule) {
+            if (particule.getEquipe() == equipe) return false;
+            double dmg = particule.recevoirDegats(TRANSFERT_RATIO, this.equipe);
+            this.energie = Math.min(ENERGIE_MAX, this.energie + dmg);
             return true;
         }
         return false;
     }
 
-    private boolean tenterTransfert(Direction d, Particule[][] grille) {
+    private boolean tenterTransfert(Direction d, Grille grille) {
         if (d == null) return false;
-        Particule ami = grille[position.getX() + d.dx][position.getY() + d.dy];
+        Element ami = grille.getCase(position.decale(d));
         
-        if (ami != null && ami.equipe == this.equipe) {
-            if (this.energie > ENERGIE_MIN && ami.energie < ENERGIE_MAX) {
-                this.energie -= TRANSFERT_RATIO;
-                ami.energie = Math.min(ENERGIE_MAX, ami.energie + TRANSFERT_RATIO);
+        if (ami instanceof Vulnerable particule) {
+            if (this.energie > ENERGIE_MIN && particule.getEnergie() < ENERGIE_MAX) {
+                if (particule.getEquipe() != equipe) return false;
+                double soigne = particule.recevoirSoin(TRANSFERT_RATIO);
+                this.energie -= soigne;
                 return true;
             }
         }
         return false;
     }
 
-    public void recevoirDegats(double montant, Team nouvelAssaillant) {
-        this.energie -= montant;
+    @Override
+    public double recevoirDegats(double montant, Team nouvelAssaillant) {
+        if (montant < 0) return -recevoirSoin(-montant);
+        if (nouvelAssaillant == null) return 0;
+
+        double montantActuel = Math.min(energie, montant);
+        this.energie -= montantActuel;
         if (this.energie <= 0) {
             this.equipe = nouvelAssaillant;
             this.energie = ENERGIE_MIN;
         }
+
+        return montantActuel;
+    }
+
+    @Override
+    public double recevoirSoin(double montant) {
+        double montantActuel = Math.min(montant, ENERGIE_MAX - energie);
+        this.energie += montantActuel;
+
+        return montantActuel;
     }
 
     /**
@@ -133,4 +146,7 @@ public class Particule {
     public Coordonnees getPosition() { return position; }
     public Team getEquipe() { return equipe; }
     public double getEnergie() { return energie; }
+
+    @Override
+    public boolean estMur() { return false; }
 }

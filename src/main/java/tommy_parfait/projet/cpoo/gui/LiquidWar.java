@@ -5,6 +5,8 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.input.MouseEvent;
 
+import tommy_parfait.projet.cpoo.gradient.Gradient;
+import tommy_parfait.projet.cpoo.gradient.GradientClassique;
 import tommy_parfait.projet.cpoo.grille.Grille;
 import tommy_parfait.projet.cpoo.model.Particule;
 import tommy_parfait.projet.cpoo.model.Team;
@@ -24,6 +26,7 @@ public class LiquidWar extends Canvas {
     private List<Particule> particules;
     private Grille grilleOccupation;
     private Team teamDeplace = null;
+    private final Gradient.GradientBuilder builder = GradientClassique::of;
 
     public LiquidWar() {
         super(SIZE, SIZE);
@@ -36,8 +39,8 @@ public class LiquidWar extends Canvas {
 
     private void initialiserJeu() {
         teams = new ArrayList<>();
-        teams.add(new Team("Bleu", Color.CYAN, Coordonnees.of(100, 100)));
-        teams.add(new Team("Rouge", Color.RED, Coordonnees.of(300, 300)));
+        teams.add(new Team("Bleu", Color.CYAN, Coordonnees.of(100, 100), builder));
+        teams.add(new Team("Rouge", Color.RED, Coordonnees.of(300, 300), builder));
 
         particules = new ArrayList<>();
         grilleOccupation = new Grille(SIZE);

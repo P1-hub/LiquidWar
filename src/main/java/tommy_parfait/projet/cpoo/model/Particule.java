@@ -4,6 +4,7 @@ import javafx.scene.paint.Color;
 import tommy_parfait.projet.cpoo.elements.Element;
 import tommy_parfait.projet.cpoo.elements.Vulnerable;
 import tommy_parfait.projet.cpoo.gradient.Gradient;
+import tommy_parfait.projet.cpoo.gradient.GradientClassique;
 import tommy_parfait.projet.cpoo.grille.Grille;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;

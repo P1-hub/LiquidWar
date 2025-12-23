@@ -2,6 +2,7 @@ package tommy_parfait.projet.cpoo.model;
 
 import javafx.scene.paint.Color;
 import tommy_parfait.projet.cpoo.gradient.Gradient;
+import tommy_parfait.projet.cpoo.gradient.GradientClassique;
 import tommy_parfait.projet.cpoo.grille.Grille;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 
@@ -15,6 +16,7 @@ public class Team {
     private final Color couleur;
     private Curseur curseur;
     private Gradient gradient;
+    private Gradient.GradientBuilder builder;
 
     /**
      * Initialise une équipe avec une couleur et une position de départ pour son curseur
@@ -22,10 +24,11 @@ public class Team {
      * @param couleur La couleur de base (saturée) des particules de l'équipe
      * @param positionInitiale La position de départ du curseur
      */
-    public Team(String nom, Color couleur, Coordonnees positionInitiale) {
+    public Team(String nom, Color couleur, Coordonnees positionInitiale, Gradient.GradientBuilder gradientBuilder) {
         this.nom = nom;
         this.couleur = couleur;
         this.curseur = new Curseur(15.0, positionInitiale);
+        this.builder = gradientBuilder;
     }
 
     /**
@@ -41,7 +44,7 @@ public class Team {
      * @param grille La grille de jeu
      */
     public void recalculerGradient(Grille grille) {
-        this.gradient = Gradient.of(grille, this.curseur);
+        this.gradient = builder.build(grille, this.curseur);
     }
 
     // Getters

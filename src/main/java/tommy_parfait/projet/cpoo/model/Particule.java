@@ -4,8 +4,7 @@ import javafx.scene.paint.Color;
 import tommy_parfait.projet.cpoo.elements.Element;
 import tommy_parfait.projet.cpoo.elements.Vulnerable;
 import tommy_parfait.projet.cpoo.gradient.Gradient;
-import tommy_parfait.projet.cpoo.gradient.GradientClassique;
-import tommy_parfait.projet.cpoo.grille.Grille;
+import tommy_parfait.projet.cpoo.grille.GrilleJeu;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
 
@@ -33,7 +32,7 @@ public final class Particule implements Vulnerable {
      * @param gradient Le gradient de distance de l'équipe actuelle
      * @param grilleOccupation La grille contenant les autres particules
      */
-    public void agir(Gradient gradient, Grille grilleOccupation) {
+    public void agir(Gradient gradient, GrilleJeu<Element> grilleOccupation) {
         int scoreActuel = gradient.getValeurGradient(position);
 
         Direction meilleureDir = null;
@@ -72,7 +71,7 @@ public final class Particule implements Vulnerable {
 
     }
 
-    private boolean tenterDeplacement(Direction d, Grille grille) {
+    private boolean tenterDeplacement(Direction d, GrilleJeu<Element> grille) {
         if (d == null) return false;
         Coordonnees nouv = position.decale(d);
         
@@ -85,7 +84,7 @@ public final class Particule implements Vulnerable {
         return false;
     }
 
-    private boolean tenterAttaque(Direction d, Grille grille) {
+    private boolean tenterAttaque(Direction d, GrilleJeu<Element> grille) {
         if (d == null) return false;
         Element cible = grille.getCase(position.decale(d));
         
@@ -98,7 +97,7 @@ public final class Particule implements Vulnerable {
         return false;
     }
 
-    private boolean tenterTransfert(Direction d, Grille grille) {
+    private boolean tenterTransfert(Direction d, GrilleJeu<Element> grille) {
         if (d == null) return false;
         Element ami = grille.getCase(position.decale(d));
         

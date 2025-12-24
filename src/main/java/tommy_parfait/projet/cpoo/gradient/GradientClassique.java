@@ -1,7 +1,8 @@
 package tommy_parfait.projet.cpoo.gradient;
 
+import tommy_parfait.projet.cpoo.elements.Element;
+import tommy_parfait.projet.cpoo.grille.GrilleJeu;
 import tommy_parfait.projet.cpoo.model.Curseur;
-import tommy_parfait.projet.cpoo.grille.Grille;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
 
@@ -15,13 +16,13 @@ import java.util.List;
 public final class GradientClassique implements Gradient {
     private final int size;
     private final int[][] board;
-    private final Grille grille;
+    private final GrilleJeu<Element> grille;
 
     /**
      * Création d'un gradiant
      * @param g La grille sur laquelle se baser pour le gradiant
      */
-    private GradientClassique(Grille g) {
+    private GradientClassique(GrilleJeu<Element> g) {
         this.grille = g;
         this.size = g.getSize();
         board = new int[size][size];
@@ -127,7 +128,7 @@ public final class GradientClassique implements Gradient {
      * @param c Le curseur à partir duquel calculer
      * @return Le gradiant associé
      */
-    public static Gradient of(Grille g, Curseur c) {
+    public static Gradient of(GrilleJeu<Element> g, Curseur c) {
         GradientClassique gradiant = new GradientClassique(g);
         gradiant.calculerGradiant(c);
         return gradiant;
@@ -140,7 +141,7 @@ public final class GradientClassique implements Gradient {
      * @param startingY Coordonnées de départ en y
      * @return Le gradiant associé
      */
-    public static Gradient of(Grille g, int startingX, int startingY) {
+    public static Gradient of(GrilleJeu<Element> g, int startingX, int startingY) {
         GradientClassique gradiant = new GradientClassique(g);
         gradiant.calculerGradiant(startingX, startingY);
         return gradiant;

@@ -1,9 +1,9 @@
 package tommy_parfait.projet.cpoo.model;
 
 import javafx.scene.paint.Color;
+import tommy_parfait.projet.cpoo.elements.Element;
 import tommy_parfait.projet.cpoo.gradient.Gradient;
-import tommy_parfait.projet.cpoo.gradient.GradientClassique;
-import tommy_parfait.projet.cpoo.grille.Grille;
+import tommy_parfait.projet.cpoo.grille.GrilleJeu;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 
 /**
@@ -43,7 +43,7 @@ public class Team {
      * Recalcule le gradient de distance pour cette équipe en fonction de la position actuelle du curseur
      * @param grille La grille de jeu
      */
-    public void recalculerGradient(Grille grille) {
+    public void recalculerGradient(GrilleJeu<Element> grille) {
         this.gradient = builder.build(grille, this.curseur);
     }
 

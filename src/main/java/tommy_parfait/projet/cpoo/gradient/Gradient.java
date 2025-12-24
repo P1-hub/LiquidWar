@@ -1,6 +1,7 @@
 package tommy_parfait.projet.cpoo.gradient;
 
-import tommy_parfait.projet.cpoo.grille.Grille;
+import tommy_parfait.projet.cpoo.elements.Element;
+import tommy_parfait.projet.cpoo.grille.GrilleJeu;
 import tommy_parfait.projet.cpoo.model.Curseur;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 
@@ -53,6 +54,6 @@ public interface Gradient {
          * @param c Le curseur à partir duquel calculer
          * @return Le gradiant associé
          */
-        Gradient build(Grille g, Curseur c);
+        Gradient build(GrilleJeu<Element> g, Curseur c);
     }
 }

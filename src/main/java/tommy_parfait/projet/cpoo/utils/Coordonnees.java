@@ -1,13 +1,17 @@
 package tommy_parfait.projet.cpoo.utils;
 
-public final class Coordonnees extends Pair<Integer, Integer> {
+import java.util.Objects;
+
+public final class Coordonnees {
+    private final Pair<Integer, Integer> coords;
+
     /**
      * Permet de créer les coordonnées numériques d'une case
      * @param x la coordonnée x
      * @param y la coordonnée y
      */
     public Coordonnees(int x, int y) {
-        super(x, y);
+       coords = Pair.of(x, y);
     }
 
     /**
@@ -15,14 +19,16 @@ public final class Coordonnees extends Pair<Integer, Integer> {
      * @return la coordonnée x
      */
     public int getX(){
-        return getFirst();
+        return coords.getFirst();
     }
 
     /**
      * Retourne la coordonnée y
      * @return La coordonnée y
      */
-    public int getY() { return getSecond(); }
+    public int getY() {
+        return coords.getSecond();
+    }
 
     /**
      * Renvoie de nouvelles coordonées décalés des arguments données
@@ -41,6 +47,15 @@ public final class Coordonnees extends Pair<Integer, Integer> {
      */
     public Coordonnees decale(Pair<Integer, Integer> c) {
         return decale(c.getFirst(), c.getSecond());
+    }
+
+    /**
+     * Renvoie de nouvelles coordonées décalés des arguments données
+     * @param c Les coordonnées de décalage
+     * @return Nouvelles coordonées de la forme (x + c.x, y + c.y)
+     */
+    public Coordonnees decale(Coordonnees c) {
+        return decale(c.getX(), c.getY());
     }
 
     /**
@@ -72,8 +87,25 @@ public final class Coordonnees extends Pair<Integer, Integer> {
         return Math.sqrt(Math.pow(c.getX() - getX(), 2) + Math.pow(c.getY() - getY(), 2));
     }
 
+    /**
+     * Crée de nouvelles coordonnées à partir d'un x et y
+     * @param x Coordonnées en x
+     * @param y Coordonnées en y
+     * @return Coordonnées (x, y)
+     */
     public static Coordonnees of(int x, int y) {
         return new Coordonnees(x, y);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (!(other instanceof Coordonnees p)) return false;
+        return coords.equals(p.coords);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(coords);
     }
 }
 

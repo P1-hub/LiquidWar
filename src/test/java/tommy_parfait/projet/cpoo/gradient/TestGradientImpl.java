@@ -1,0 +1,63 @@
+package tommy_parfait.projet.cpoo.gradient;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
+import tommy_parfait.projet.cpoo.elements.Element;
+import tommy_parfait.projet.cpoo.grille.GrilleImpl;
+import tommy_parfait.projet.cpoo.grille.GrilleJeu;
+import tommy_parfait.projet.cpoo.model.Curseur;
+import tommy_parfait.projet.cpoo.utils.Coordonnees;
+
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class TestGradientImpl {
+
+    @Test
+    public void testClassiqueDistance() {
+        GrilleJeu<Element> grille = new GrilleImpl(5);
+
+        Gradient g = GradientClassique.of(grille, 0, 0);
+
+        for (int i = 1; i < 5; i++)  {
+            for (int j = 1; j < 5; j++)  {
+                assertTrue(g.getValeurGradient(i, j) >= g.getValeurGradient(i - 1, j - 1));
+                assertEquals(g.getValeurGradient(i, j), g.getValeurGradient(Coordonnees.of(i, j)));
+                assertEquals(Math.abs(i) + Math.abs(j), g.getValeurGradient(i, j));
+            }
+        }
+    }
+
+    @Test
+    public void testClassiqueDistanceRandom() {
+        Random r = new Random();
+        GrilleJeu<Element> grille = new GrilleImpl(1000);
+
+        int startingX = r.nextInt(1000);
+        int startingY = r.nextInt(1000);
+        Gradient g = GradientClassique.of(grille, startingX, startingY);
+
+        for (int i = 0; i < 1000; i++)  {
+            for (int j = 0; j < 1000; j++)  {
+                assertEquals(g.getValeurGradient(i, j), g.getValeurGradient(Coordonnees.of(i, j)));
+                assertEquals(Math.abs(i - startingX) + Math.abs(j - startingY), g.getValeurGradient(i, j));
+            }
+        }
+    }
+
+    @Test
+    public void testClassiqueCurseur() {
+        Curseur c = new Curseur(1.5, Coordonnees.of(2, 2));
+        GrilleJeu<Element> grille = new GrilleImpl(5);
+        Gradient g = GradientClassique.of(grille, c);
+
+        for (int i = 1; i < 5; i++)  {
+            for (int j = 1; j < 5; j++)  {
+                if (c.estDedans(i, j)) assertEquals(0, g.getValeurGradient(i, j));
+                else assertTrue(g.getValeurGradient(i, j) != 0);
+            }
+        }
+    }
+}

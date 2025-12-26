@@ -49,6 +49,8 @@ public interface GrilleJeu<T> {
      */
     boolean estMur(int x, int y);
 
+    /* Alias pour le type Coordonnées */
+
     /**
      * Retourne le contenu de la case associée aux coordonnées fournies
      * @param c Les coordonnées de la case

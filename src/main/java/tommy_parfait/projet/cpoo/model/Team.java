@@ -16,7 +16,7 @@ public class Team {
     private final Color couleur;
     private Curseur curseur;
     private Gradient gradient;
-    private Gradient.GradientBuilder builder;
+    private final Gradient.GradientBuilder builder;
 
     /**
      * Initialise une équipe avec une couleur et une position de départ pour son curseur

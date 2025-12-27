@@ -8,6 +8,9 @@ import tommy_parfait.projet.cpoo.grille.GrilleJeu;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
 
+import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+
 /**
  * Représente une particule
  */
@@ -16,6 +19,7 @@ public final class Particule implements Vulnerable {
     private Coordonnees position;
     private Team equipe;
     private double energie;
+    private final ReadWriteLock lock = new ReentrantReadWriteLock(true);
 
     public static final double ENERGIE_MAX = 1.0;
     public static final double ENERGIE_MIN = 0.1;
@@ -73,15 +77,19 @@ public final class Particule implements Vulnerable {
 
     private boolean tenterDeplacement(Direction d, GrilleJeu<Element> grille) {
         if (d == null) return false;
+
         Coordonnees nouv = position.decale(d);
-        
-        if (grille.getCase(nouv) == null) {
+        if (grille.getCase(nouv) != null) return false;
+
+        try {
+            lock.writeLock().lock();
             grille.setCase(nouv, null);
             this.position = nouv;
             grille.setCase(nouv, this);
             return true;
+        } finally {
+            lock.writeLock().unlock();
         }
-        return false;
     }
 
     private boolean tenterAttaque(Direction d, GrilleJeu<Element> grille) {
@@ -89,24 +97,33 @@ public final class Particule implements Vulnerable {
         Element cible = grille.getCase(position.decale(d));
         
         if (cible instanceof Vulnerable particule) {
-            if (particule.getEquipe() == equipe) return false;
-            double dmg = particule.recevoirDegats(TRANSFERT_RATIO, this.equipe);
-            this.energie = Math.min(ENERGIE_MAX, this.energie + dmg);
-            return true;
+            try {
+                lock.writeLock().lock();
+                if (particule.getEquipe() == equipe) return false;
+                double dmg = particule.recevoirDegats(TRANSFERT_RATIO, this.equipe);
+                this.energie = Math.min(ENERGIE_MAX, this.energie + dmg);
+                return true;
+            } finally {
+                lock.writeLock().unlock();
+            }
         }
         return false;
     }
 
     private boolean tenterTransfert(Direction d, GrilleJeu<Element> grille) {
         if (d == null) return false;
+        if (this.energie <= ENERGIE_MIN) return false;
         Element ami = grille.getCase(position.decale(d));
         
-        if (ami instanceof Vulnerable particule) {
-            if (this.energie > ENERGIE_MIN && particule.getEnergie() < ENERGIE_MAX) {
+        if (ami instanceof Vulnerable particule && particule.getEnergie() < ENERGIE_MAX) {
+            try {
+                lock.writeLock().lock();
                 if (particule.getEquipe() != equipe) return false;
                 double soigne = particule.recevoirSoin(TRANSFERT_RATIO);
                 this.energie -= soigne;
                 return true;
+            } finally {
+                lock.writeLock().unlock();
             }
         }
         return false;
@@ -116,38 +133,80 @@ public final class Particule implements Vulnerable {
     public double recevoirDegats(double montant, Team nouvelAssaillant) {
         if (montant < 0) return -recevoirSoin(-montant);
 
-        double montantActuel = Math.min(energie, montant);
-        this.energie -= montantActuel;
-        if (this.energie <= 0 && nouvelAssaillant != null) {
-            this.equipe = nouvelAssaillant;
-            this.energie = ENERGIE_MIN;
+        try {
+            lock.writeLock().lock();
+            double montantActuel = Math.min(energie, montant);
+            this.energie -= montantActuel;
+            if (this.energie <= 0 && nouvelAssaillant != null) {
+                this.equipe = nouvelAssaillant;
+                this.energie = ENERGIE_MIN;
+            }
+            return montantActuel;
+        } finally {
+            lock.writeLock().unlock();
         }
-
-        return montantActuel;
     }
 
     @Override
     public double recevoirSoin(double montant) {
         if (montant < 0) return -recevoirDegats(-montant, null);
 
-        double montantActuel = Math.min(montant, ENERGIE_MAX - energie);
-        this.energie += montantActuel;
+        try {
+            lock.writeLock().lock();
 
-        return montantActuel;
+            double montantActuel = Math.min(montant, ENERGIE_MAX - energie);
+            this.energie += montantActuel;
+
+            lock.writeLock().unlock();
+
+            return montantActuel;
+        } finally {
+            lock.writeLock().unlock();
+        }
     }
 
     /**
      * Calcule la couleur en fonction de l'énergie
      */
     public Color getCouleurRendu() {
-        Color base = equipe.getCouleur();
-        return base.deriveColor(0, 1.0, 0.5 + (energie * 0.5), 1.0);
+        try {
+            lock.readLock().lock();
+            Color base = equipe.getCouleur();
+            return base.deriveColor(0, 1.0, 0.5 + (energie * 0.5), 1.0);
+        } finally {
+            lock.readLock().unlock();
+        }
     }
 
     // Getters
-    public Coordonnees getPosition() { return position; }
-    public Team getEquipe() { return equipe; }
-    public double getEnergie() { return energie; }
+    public Coordonnees getPosition() {
+        try {
+            lock.readLock().lock();
+            return position;
+        } finally {
+            lock.readLock().unlock();
+        }
+    }
+
+    @Override
+    public Team getEquipe() {
+        try {
+            lock.readLock().lock();
+            return equipe;
+        } finally {
+            lock.readLock().unlock();
+        }
+    }
+
+    @Override
+    public double getEnergie() {
+        try {
+            lock.readLock().lock();
+            return energie;
+        } finally {
+            lock.readLock().unlock();
+        }
+    }
 
     @Override
     public boolean estMur() { return false; }

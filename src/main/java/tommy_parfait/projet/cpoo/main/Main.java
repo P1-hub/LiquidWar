@@ -6,6 +6,7 @@ import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import tommy_parfait.projet.cpoo.gui.MenuView;
+import javafx.scene.control.Alert;
 
 public class Main extends Application {
     private Stage primaryStage;
@@ -21,6 +22,18 @@ public class Main extends Application {
      */
     public void afficherMenu() {
         MenuView menuView = new MenuView();
+
+        menuView.getBtnJouer().setOnAction(e -> lancerLeJeu());
+
+        menuView.getBtnAide().setOnAction(e -> {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Aide");
+            alert.setHeaderText("Instructions");
+            alert.setContentText("Utilisez la souris pour déplacer le curseur de votre équipe.\n");
+            alert.showAndWait();
+        });
+
+        menuView.getBtnQuitter().setOnAction(e -> primaryStage.close());
 
         Scene scene = new Scene(menuView, 400, 400);
         primaryStage.setTitle("Liquid War - Menu");

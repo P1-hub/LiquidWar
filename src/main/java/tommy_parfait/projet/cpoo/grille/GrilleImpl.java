@@ -2,12 +2,17 @@ package tommy_parfait.projet.cpoo.grille;
 
 import tommy_parfait.projet.cpoo.elements.Element;
 
+import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+
 /**
  * Classe représentant la grille du jeu
  */
 public final class GrilleImpl implements GrilleJeu<Element> {
     private final int size;
     private final Element[][] grille;
+    private final ReadWriteLock lock = new ReentrantReadWriteLock(true);
+    // @TODO: Dans le futur: Ne pas bloquer toute la grille lors du changement d'une case
 
     /**
      * Crée une nouvelle grille d'éléments
@@ -23,13 +28,23 @@ public final class GrilleImpl implements GrilleJeu<Element> {
     @Override
     public Element getCase(int x, int y) {
         if (!estDedans(x, y)) throw new IllegalArgumentException(String.format("Les coordonnées fournies (%d, %d) sont en dehors de la grille!", x, y));
-        return grille[y][x];
+        try {
+            lock.readLock().lock();
+            return grille[y][x];
+        } finally {
+            lock.readLock().unlock();
+        }
     }
 
     @Override
     public void setCase(int x, int y, Element element) {
         if (!estDedans(x, y)) throw new IllegalArgumentException(String.format("Les coordonnées fournies (%d, %d) sont en dehors de la grille!", x, y));
-        grille[y][x] = element;
+        try {
+            lock.writeLock().lock();
+            grille[y][x] = element;
+        } finally {
+            lock.writeLock().unlock();
+        }
     }
 
     @Override

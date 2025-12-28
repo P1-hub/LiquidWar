@@ -157,8 +157,6 @@ public final class Particule implements Vulnerable {
             double montantActuel = Math.min(montant, ENERGIE_MAX - energie);
             this.energie += montantActuel;
 
-            lock.writeLock().unlock();
-
             return montantActuel;
         } finally {
             lock.writeLock().unlock();

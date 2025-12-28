@@ -31,6 +31,22 @@ public class Main extends Application {
         primaryStage.show();
     }
 
+
+    /**
+     * Bascule vers la scène de jeu
+     */
+    private void lancerLeJeu() {
+        LiquidWar game = new LiquidWar();
+
+        StackPane root = new StackPane();
+        root.getChildren().add(game);
+
+        Scene scene = new Scene(root, game.getWidth(), game.getHeight());
+
+        primaryStage.setTitle("Liquid War - En cours");
+        primaryStage.setScene(scene);
+    }
+
     public static void main(String[] args) {
         launch(args);
     }

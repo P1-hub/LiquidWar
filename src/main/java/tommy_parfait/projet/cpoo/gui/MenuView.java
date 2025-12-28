@@ -14,6 +14,9 @@ public class MenuView extends VBox {
     private final Button btnAide;
     private final Button btnQuitter;
 
+    /**
+     * Constructeur de la vue du menu principal
+     */
     public MenuView() {
         super(20);
         this.setAlignment(Pos.CENTER);

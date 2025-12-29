@@ -14,6 +14,9 @@ import tommy_parfait.projet.cpoo.model.Particule;
 import tommy_parfait.projet.cpoo.model.Team;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.model.Curseur;
+import tommy_parfait.projet.cpoo.utils.GameMode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.KeyCode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +26,9 @@ public class LiquidWar extends Canvas {
 
     private static final int SIZE = 400;
     private final GraphicsContext gc;
+    private final GameMode gameMode;
+    private boolean z, q, s, d;
+    private boolean up, down, left, right;
 
     private List<Team> teams;
     private List<Particule> particules;
@@ -30,13 +36,20 @@ public class LiquidWar extends Canvas {
     private Team teamDeplace = null;
     private final Gradient.GradientBuilder builder = GradientClassique::of;
 
-    public LiquidWar() {
+    public LiquidWar(GameMode gameMode) {
         super(SIZE, SIZE);
+        this.gameMode = gameMode;
         this.gc = this.getGraphicsContext2D();
+
+        this.setFocusTraversable(true);
 
         initialiserJeu();
         initialiserControles();
         lancerBoucleDeJeu();
+    }
+
+    public LiquidWar() {
+        this(GameMode.NORMAL);
     }
 
     private void initialiserJeu() {
@@ -64,28 +77,46 @@ public class LiquidWar extends Canvas {
     }
 
     private void initialiserControles() {
-        this.setOnMousePressed((MouseEvent e) -> {
-            teamDeplace = null;
-            
-            int mouseX = (int) e.getX();
-            int mouseY = (int) e.getY();
-
-            for (Team t : teams) {
-                if (t.getCurseur().estDedans(mouseX, mouseY)) {
-                    teamDeplace = t;
-                    break;
+        if (gameMode == GameMode.NORMAL) {
+            this.setOnMousePressed((MouseEvent e) -> {
+                teamDeplace = null;
+                for (Team t : teams) {
+                    if (t.getCurseur().estDedans((int) e.getX(), (int) e.getY())) {
+                        teamDeplace = t;
+                        break;
+                    }
                 }
-            }
-        });
+            });
+        
 
-        this.setOnMouseDragged((MouseEvent e) -> {
-            if (teamDeplace != null) {
-                if (!grilleOccupation.estDedans((int) e.getX(), (int) e.getY())) return;
-                teamDeplace.mettreAJourCurseur(Coordonnees.of((int) e.getX(), (int) e.getY()));
-            }
-        });
+            this.setOnMouseDragged((MouseEvent e) -> {
+                if (teamDeplace != null) {
+                    if (!grilleOccupation.estDedans((int) e.getX(), (int) e.getY())) return;
+                    teamDeplace.mettreAJourCurseur(Coordonnees.of((int) e.getX(), (int) e.getY()));
+                }
+            });
 
-        this.setOnMouseReleased((MouseEvent e) -> teamDeplace = null);
+            this.setOnMouseReleased((MouseEvent e) -> teamDeplace = null);
+        }
+
+
+        if (gameMode == GameMode.LOCAL) {
+            this.setOnKeyPressed((KeyEvent e) -> updateKey(e.getCode(), true));
+            this.setOnKeyReleased((KeyEvent e) -> updateKey(e.getCode(), false));
+        }
+    }
+
+    private void updateKey(KeyCode code, boolean pressed) {
+        switch (code) {
+            case Z -> z = pressed;
+            case S -> s = pressed;
+            case Q -> q = pressed;
+            case D -> d = pressed;
+            case UP -> up = pressed;
+            case DOWN -> down = pressed;
+            case LEFT -> left = pressed;
+            case RIGHT -> right = pressed;
+        }
     }
 
     private void lancerBoucleDeJeu() {
@@ -100,12 +131,38 @@ public class LiquidWar extends Canvas {
     }
 
     private void update() {
+
+
+        if (gameMode == GameMode.LOCAL) {
+            deplacerEquipeClavier(teams.get(0), z, s, q, d);
+            deplacerEquipeClavier(teams.get(1), up, down, left, right);
+        }
+
         for (Team t : teams) {
             t.recalculerGradient(grilleOccupation);
         }
 
         for (Particule p : particules) {
             p.agir(p.getEquipe().getGradient(), grilleOccupation);
+        }
+    }
+
+    private void deplacerEquipeClavier(Team equipe, boolean haut, boolean bas, boolean gauche, boolean droite) {
+        int dx = 0, dy = 0, speed = 4;
+
+        if (haut) dy -= speed;
+        if (bas) dy += speed;
+        if (gauche) dx -= speed;
+        if (droite) dx += speed;
+
+        if (dx != 0 || dy != 0) {
+            Coordonnees oldPos = equipe.getCurseur().centre();
+            int newX = oldPos.getX() + dx;
+            int newY = oldPos.getY() + dy;
+
+            if (grilleOccupation.estDedans(newX, newY)) {
+                equipe.mettreAJourCurseur(Coordonnees.of(newX, newY));
+            }
         }
     }
 

@@ -11,6 +11,7 @@ import javafx.scene.text.FontWeight;
 public class MenuView extends VBox {
 
     private final Button btnJouer;
+    private final Button btnLocal;
     private final Button btnAide;
     private final Button btnQuitter;
 
@@ -28,10 +29,11 @@ public class MenuView extends VBox {
         titre.setTextFill(Color.WHITE);
 
         btnJouer = creerBouton("JOUER");
+        btnLocal = creerBouton("LOCAL");
         btnAide = creerBouton("AIDE");
         btnQuitter = creerBouton("QUITTER");
 
-        this.getChildren().addAll(titre, btnJouer, btnAide, btnQuitter);
+        this.getChildren().addAll(titre, btnJouer, btnLocal, btnAide, btnQuitter);
     }
 
     private Button creerBouton(String texte) {
@@ -49,5 +51,8 @@ public class MenuView extends VBox {
     }
     public Button getBtnQuitter() {
         return btnQuitter; 
+    }
+    public Button getBtnLocal() {
+        return btnLocal;
     }
 }

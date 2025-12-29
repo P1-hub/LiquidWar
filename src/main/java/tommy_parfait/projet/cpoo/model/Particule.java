@@ -79,13 +79,13 @@ public final class Particule implements Vulnerable {
         if (d == null) return false;
 
         Coordonnees nouv = position.decale(d);
-        if (grille.getCase(nouv) != null) return false;
 
         try {
             lock.writeLock().lock();
-            grille.setCase(nouv, null);
+
+            if (!grille.deplace(position, nouv, true)) return false;
+
             this.position = nouv;
-            grille.setCase(nouv, this);
             return true;
         } finally {
             lock.writeLock().unlock();

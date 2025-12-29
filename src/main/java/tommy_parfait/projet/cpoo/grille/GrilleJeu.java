@@ -27,6 +27,16 @@ public interface GrilleJeu<T> {
     void setCase(int x, int y, T element);
 
     /**
+     * Change le contenu de la case aux coordonnées fournies si celle-ci est vide
+     * @param x Coordonnée en x de la case
+     * @param y Coordonnée en y de la case
+     * @param checkNull vérifie si la case d'arrivée soit {@code null} pour faire le déplacement
+     * @return {@code true} si la case a été changée, {@code false}  sinon
+     * @throws IllegalArgumentException si les coordonnées fournies sont en dehors de la grille
+     */
+    boolean deplace(int x, int y, int nx, int ny, boolean checkNull);
+
+    /**
      * Retourne la taille de la grille
      * @return La taille de la grille
      */
@@ -66,6 +76,19 @@ public interface GrilleJeu<T> {
      * @throws IllegalArgumentException si les coordonnées fournies sont en dehors de la grille
      */
     default void setCase(Coordonnees c, T element) { setCase(c.getX(), c.getY(), element); }
+
+    /**
+     * Change le contenu de la case aux coordonnées fournies si celle-ci est vide
+     * @param prev Coordonnées de la case à déplacer
+     * @param nouv Coordonnées après déplacement
+     * @param checkNull vérifie si la case d'arrivée soit {@code null} pour faire le déplacement
+     * @return {@code true} si la case a été déplacée, {@code false} sinon
+     * @throws IllegalArgumentException si les coordonnées fournies sont en dehors de la grille
+     */
+    default boolean deplace(Coordonnees prev, Coordonnees nouv, boolean checkNull) {
+        return deplace(prev.getX(), prev.getY(), nouv.getX(), nouv.getY(), checkNull);
+    }
+
 
     /**
      * Savoir si les coordonnées fournies sont dans la grille

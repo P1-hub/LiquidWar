@@ -48,6 +48,23 @@ public final class GrilleImpl implements GrilleJeu<Element> {
     }
 
     @Override
+    public boolean deplace(int x, int y, int nx, int ny, boolean checkNull) {
+        if (!estDedans(x, y)) throw new IllegalArgumentException(String.format("Les coordonnées fournies (%d, %d) sont en dehors de la grille!", x, y));
+        if (!estDedans(nx, ny)) throw new IllegalArgumentException(String.format("Les nouvelles coordonnées fournies (%d, %d) sont en dehors de la grille!", nx, ny));
+        try {
+            lock.writeLock().lock();
+            if (checkNull && grille[nx][ny] != null) return false;
+
+            grille[nx][ny] = grille[x][y];
+            grille[x][y] = null;
+
+            return true;
+        } finally {
+            lock.writeLock().unlock();
+        }
+    }
+
+    @Override
     public int getSize() { return size; }
 
     @Override

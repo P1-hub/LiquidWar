@@ -9,7 +9,7 @@ import tommy_parfait.projet.cpoo.utils.Pair;
 
 import static tommy_parfait.projet.cpoo.model.Particule.*;
 
-public interface Action {
+public sealed interface Action {
 
     boolean execute(Particule particule, Direction d, GrilleJeu<Element> grille);
 
@@ -21,6 +21,7 @@ public interface Action {
 
         @Override
         public boolean execute(Particule particule, Direction d, GrilleJeu<Element> grille) {
+            if (particule == null || d == null) return false;
             return switch(this) {
                 case DEPLACEMENT -> deplacement(particule, d, grille);
                 case ATTAQUE -> attaque(particule, d, grille);
@@ -29,13 +30,14 @@ public interface Action {
         }
 
         private boolean deplacement(Particule particule, Direction d, GrilleJeu<Element> grille) {
-            if (d == null) return false;
-            Coordonnees nouv = particule.getPosition().decale(d);
-            return grille.deplace(particule.getPosition(), nouv, true);
+            if (particule == null || d == null) return false;
+            Coordonnees pos = particule.getPosition();
+            Coordonnees nouv = pos.decale(d);
+            return grille.deplace(pos, nouv, true);
         }
 
         private boolean attaque(Particule particule, Direction d, GrilleJeu<Element> grille) {
-            if (d == null) return false;
+            if (particule == null || d == null) return false;
             Element element = grille.getCase(particule.getPosition().decale(d));
 
             if (element instanceof Vulnerable cible) {
@@ -48,7 +50,7 @@ public interface Action {
         }
 
         private boolean soigne(Particule particule, Direction d, GrilleJeu<Element> grille) {
-            if (d == null) return false;
+            if (particule == null || d == null) return false;
             if (particule.getEnergie() <= ENERGIE_MIN) return false;
             Element element = grille.getCase(particule.getPosition().decale(d));
 

@@ -45,7 +45,7 @@ public final class Particule implements Vulnerable {
             Gradient.TripletMouvement directions = gradient.getTripletMouvement(position);
             lastAction = Action.TypeAction.executeAction(this, directions, grille);
 
-            if (lastAction.getFirst() == Action.TypeAction.DEPLACEMENT) {
+            if (lastAction != null && lastAction.getFirst() == Action.TypeAction.DEPLACEMENT) {
                 position = position.decale(lastAction.getSecond());
             }
         } finally {
@@ -92,7 +92,12 @@ public final class Particule implements Vulnerable {
      * @return Une paire (Action effectuée, Direction) correspondante à la dernière action effectuée
      */
     public Pair<Action, Direction> getLastAction() {
-        return lastAction;
+        try {
+            lock.readLock().lock();
+            return lastAction;
+        } finally {
+            lock.readLock().unlock();
+        }
     }
 
     /**

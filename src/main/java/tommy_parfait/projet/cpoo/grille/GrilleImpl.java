@@ -2,6 +2,7 @@ package tommy_parfait.projet.cpoo.grille;
 
 import tommy_parfait.projet.cpoo.elements.Element;
 
+import java.util.Arrays;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
@@ -30,7 +31,7 @@ public final class GrilleImpl implements GrilleJeu<Element> {
         if (!estDedans(x, y)) throw new IllegalArgumentException(String.format("Les coordonnées fournies (%d, %d) sont en dehors de la grille!", x, y));
         try {
             lock.readLock().lock();
-            return grille[y][x];
+            return grille[x][y];
         } finally {
             lock.readLock().unlock();
         }
@@ -41,7 +42,7 @@ public final class GrilleImpl implements GrilleJeu<Element> {
         if (!estDedans(x, y)) throw new IllegalArgumentException(String.format("Les coordonnées fournies (%d, %d) sont en dehors de la grille!", x, y));
         try {
             lock.writeLock().lock();
-            grille[y][x] = element;
+            grille[x][y] = element;
         } finally {
             lock.writeLock().unlock();
         }
@@ -76,5 +77,15 @@ public final class GrilleImpl implements GrilleJeu<Element> {
     @Override
     public boolean estDedans(int x, int y) {
         return x >= 0 && x < size && y >= 0 && y < size;
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        for (Element[] line : grille) {
+            sb.append(Arrays.toString(line));
+            sb.append("\n");
+        }
+        return sb.toString();
     }
 }

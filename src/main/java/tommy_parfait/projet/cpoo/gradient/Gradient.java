@@ -4,6 +4,7 @@ import tommy_parfait.projet.cpoo.elements.Element;
 import tommy_parfait.projet.cpoo.grille.GrilleJeu;
 import tommy_parfait.projet.cpoo.model.Curseur;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
+import tommy_parfait.projet.cpoo.utils.Direction;
 
 public interface Gradient {
 
@@ -44,8 +45,59 @@ public interface Gradient {
     }
 
     /**
+     * Retourne un triplet de directions selon les règles du jeu
+     * @param coords Les coordonnées de départ
+     * @return Un TripletMouvement calculés à partir du gradient actuel et des coordonnées de départ
+     * @see TripletMouvement
+     */
+    default TripletMouvement getTripletMouvement(Coordonnees coords) {
+        int scoreActuel = getValeurGradient(coords);
+
+        Direction principaleDir = null;
+        Direction bonneDir = null;
+        Direction acceptableDir = null;
+
+        for (Direction d : Direction.values()) {
+            Coordonnees prochain = coords.decale(d);
+
+            if (!isWithinBounds(prochain) || getValeurGradient(prochain) == Integer.MIN_VALUE) {
+                continue;
+            }
+
+            if (principaleDir != null && bonneDir != null && acceptableDir != null) break;
+
+            int scoreVoisin = getValeurGradient(prochain);
+
+            if (principaleDir == null && scoreVoisin == 0) {
+                principaleDir = d;
+            }
+
+            if (bonneDir == null && scoreVoisin < scoreActuel) {
+                bonneDir = d;
+            }
+
+            if (acceptableDir == null && scoreVoisin == scoreActuel) {
+                acceptableDir = d;
+            }
+        }
+
+        return new TripletMouvement(principaleDir, bonneDir, acceptableDir);
+    }
+
+    /**
+     * Représente un triplet de directions de qualité différentes<br>
+     * <b>Les valeurs peuvent être {@code null}</b>
+     * @param principale Direction vers laquelle la valeur du gradient est 0
+     * @param bonne Direction vers laquelle la valeur du gradient est inférieure à la valeur actuelle
+     * @param acceptable Direction vers laquelle la valeur du gradient est égale à la valeur actuelle
+     *
+     */
+    record TripletMouvement(Direction principale, Direction bonne, Direction acceptable) {}
+
+    /**
      * Permet la création de gradients
      */
+    @FunctionalInterface
     interface GradientBuilder {
 
         /**

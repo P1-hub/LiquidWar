@@ -1,12 +1,14 @@
 package tommy_parfait.projet.cpoo.model;
 
 import javafx.scene.paint.Color;
+import tommy_parfait.projet.cpoo.elements.Action;
 import tommy_parfait.projet.cpoo.elements.Element;
 import tommy_parfait.projet.cpoo.elements.Vulnerable;
 import tommy_parfait.projet.cpoo.gradient.Gradient;
 import tommy_parfait.projet.cpoo.grille.GrilleJeu;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
+import tommy_parfait.projet.cpoo.utils.Pair;
 
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -20,6 +22,7 @@ public final class Particule implements Vulnerable {
     private Team equipe;
     private double energie;
     private final ReadWriteLock lock = new ReentrantReadWriteLock(true);
+    private Pair<Action, Direction> lastAction = null;
 
     public static final double ENERGIE_MAX = 1.0;
     public static final double ENERGIE_MIN = 0.1;
@@ -34,99 +37,20 @@ public final class Particule implements Vulnerable {
     /**
      * Calcule la prochaine action de la particule selon les 7 priorités
      * @param gradient Le gradient de distance de l'équipe actuelle
-     * @param grilleOccupation La grille contenant les autres particules
+     * @param grille La grille contenant les autres particules
      */
-    public void agir(Gradient gradient, GrilleJeu<Element> grilleOccupation) {
-        int scoreActuel = gradient.getValeurGradient(position);
-
-        Direction meilleureDir = null;
-        Direction bonneDir = null;
-        Direction acceptableDir = null;
-
-        int minScore = Integer.MAX_VALUE;
-
-        for (Direction d : Direction.values()) {
-            Coordonnees prochain = position.decale(d.dx, d.dy);
-
-            if (!grilleOccupation.estDedans(prochain) || gradient.getValeurGradient(prochain) == Integer.MIN_VALUE) {
-                continue;
-            }
-
-            int scoreVoisin = gradient.getValeurGradient(prochain);
-
-            if (scoreVoisin < minScore) {
-                minScore = scoreVoisin;
-                meilleureDir = d;
-            }
-            if (scoreVoisin < scoreActuel && (bonneDir == null || scoreVoisin < gradient.getValeurGradient(position.decale(bonneDir)))) {
-                bonneDir = d;
-            }
-            if (scoreVoisin == scoreActuel) {
-                acceptableDir = d;
-            }
-        }
-
-        if (tenterDeplacement(meilleureDir, grilleOccupation)) return;
-        if (tenterDeplacement(bonneDir, grilleOccupation)) return;
-        if (tenterDeplacement(acceptableDir, grilleOccupation)) return;
-        if (tenterAttaque(meilleureDir, grilleOccupation)) return;
-        if (tenterAttaque(bonneDir, grilleOccupation)) return;
-        if (tenterTransfert(meilleureDir, grilleOccupation)) return;
-
-    }
-
-    private boolean tenterDeplacement(Direction d, GrilleJeu<Element> grille) {
-        if (d == null) return false;
-
-        Coordonnees nouv = position.decale(d);
-
+    public void agir(Gradient gradient, GrilleJeu<Element> grille) {
         try {
             lock.writeLock().lock();
+            Gradient.TripletMouvement directions = gradient.getTripletMouvement(position);
+            lastAction = Action.TypeAction.executeAction(this, directions, grille);
 
-            if (!grille.deplace(position, nouv, true)) return false;
-
-            this.position = nouv;
-            return true;
+            if (lastAction.getFirst() == Action.TypeAction.DEPLACEMENT) {
+                position = position.decale(lastAction.getSecond());
+            }
         } finally {
             lock.writeLock().unlock();
         }
-    }
-
-    private boolean tenterAttaque(Direction d, GrilleJeu<Element> grille) {
-        if (d == null) return false;
-        Element cible = grille.getCase(position.decale(d));
-        
-        if (cible instanceof Vulnerable particule) {
-            try {
-                lock.writeLock().lock();
-                if (particule.getEquipe() == equipe) return false;
-                double dmg = particule.recevoirDegats(TRANSFERT_RATIO, this.equipe);
-                this.energie = Math.min(ENERGIE_MAX, this.energie + dmg);
-                return true;
-            } finally {
-                lock.writeLock().unlock();
-            }
-        }
-        return false;
-    }
-
-    private boolean tenterTransfert(Direction d, GrilleJeu<Element> grille) {
-        if (d == null) return false;
-        if (this.energie <= ENERGIE_MIN) return false;
-        Element ami = grille.getCase(position.decale(d));
-        
-        if (ami instanceof Vulnerable particule && particule.getEnergie() < ENERGIE_MAX) {
-            try {
-                lock.writeLock().lock();
-                if (particule.getEquipe() != equipe) return false;
-                double soigne = particule.recevoirSoin(TRANSFERT_RATIO);
-                this.energie -= soigne;
-                return true;
-            } finally {
-                lock.writeLock().unlock();
-            }
-        }
-        return false;
     }
 
     @Override
@@ -161,6 +85,14 @@ public final class Particule implements Vulnerable {
         } finally {
             lock.writeLock().unlock();
         }
+    }
+
+    /**
+     * Retourne la dernière action effectuée par cette particule
+     * @return Une paire (Action effectuée, Direction) correspondante à la dernière action effectuée
+     */
+    public Pair<Action, Direction> getLastAction() {
+        return lastAction;
     }
 
     /**

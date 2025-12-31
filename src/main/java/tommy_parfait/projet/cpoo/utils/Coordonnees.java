@@ -98,6 +98,11 @@ public final class Coordonnees {
     }
 
     @Override
+    public String toString() {
+        return String.format("(x = %d, y = %d)", coords.getFirst(), coords.getSecond());
+    }
+
+    @Override
     public boolean equals(Object other) {
         if (!(other instanceof Coordonnees p)) return false;
         return coords.equals(p.coords);

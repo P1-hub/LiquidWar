@@ -21,6 +21,8 @@ import javafx.scene.input.KeyCode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.ForkJoinTask;
+import java.util.function.Consumer;
 
 public class LiquidWar extends Canvas {
 
@@ -159,15 +161,14 @@ public class LiquidWar extends Canvas {
 
     private void update() {
 
-
         if (gameMode == GameMode.LOCAL) {
             deplacerEquipeClavier(teams.get(0), z, s, q, d);
             deplacerEquipeClavier(teams.get(1), up, down, left, right);
         }
 
-        HashMap<Team, Gradient> gradients = new HashMap<>();
-        forEachAsyncSync(teams, team -> gradients.put(team, team.recalculerGradient(grilleOccupation)));
-        forEachAsyncSync(particules, p -> p.agir(gradients.get(p.getEquipe()), grilleOccupation));
+        forEachAsyncSync(teams, team -> team.recalculerGradient(grilleOccupation));
+        forEachAsyncSync(particules, p -> p.agir(p.getEquipe().getGradient(), grilleOccupation));
+    }
 
     /**
      * Execute une fonction sur les éléments d'une liste sur des threads en parallèle, et attends leur synchronisation
@@ -176,19 +177,10 @@ public class LiquidWar extends Canvas {
      * @param <T> Le type des éléments
      */
     private <T> void forEachAsyncSync(List<T> elements, Consumer<T> f) {
-        try (var executor = Executors.newFixedThreadPool(elements.size())) {
-            // Lance le calcul de gradients sur des threads séparés
-            var futures = elements.stream().map(elt -> executor.submit(() -> f.accept(elt))).toList();
+        List<ForkJoinTask<?>> tasks = new ArrayList<>();
 
-            // Attends que tout les calculs de gradients se terminent avant de lancer les actions sur les particules
-            futures.forEach(future -> {
-                try {
-                    future.get();
-                } catch (InterruptedException | ExecutionException e) {
-                    throw new RuntimeException(e);
-                }
-            });
-        }
+        elements.forEach(elt -> tasks.add(ForkJoinTask.adapt(() -> f.accept(elt)).fork()));
+        tasks.forEach(ForkJoinTask::join);
     }
 
     private void deplacerEquipeClavier(Team equipe, boolean haut, boolean bas, boolean gauche, boolean droite) {

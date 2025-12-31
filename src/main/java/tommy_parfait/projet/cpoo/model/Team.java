@@ -21,6 +21,7 @@ public class Team {
     private Gradient gradient;
     private final Gradient.GradientBuilder builder;
     private final ReadWriteLock lock = new ReentrantReadWriteLock(true);
+    private boolean aChange = true;
 
     /**
      * Initialise une équipe avec une couleur et une position de départ pour son curseur
@@ -43,6 +44,7 @@ public class Team {
         try {
             lock.writeLock().lock();
             this.curseur = new Curseur(this.curseur.radius(), nouvellePosition);
+            aChange = true;
         } finally {
             lock.writeLock().unlock();
         }
@@ -53,9 +55,12 @@ public class Team {
      * @param grille La grille de jeu
      */
     public Gradient recalculerGradient(GrilleJeu<Element> grille) {
+        if (!aChange) return gradient;
+
         try {
             lock.writeLock().lock();
             this.gradient = builder.build(grille, this.curseur);
+            aChange = false;
             return gradient;
         } finally {
             lock.writeLock().unlock();

@@ -35,6 +35,12 @@ public class LiquidWar extends Canvas {
      * <b>SCALE doit être strictement positif!</b>
      */
     private static final int SCALE = 3;
+
+    /**
+     * Représente le nombre de particules que chaque équipe commence
+     */
+    private static final int NOMBRE_PARTICULES = 1000;
+
     private final GraphicsContext gc;
     private final GameMode gameMode;
     private boolean z, q, s, d;
@@ -74,7 +80,7 @@ public class LiquidWar extends Canvas {
 
         Random rand = new Random();
         for (Team t : teams) {
-            for (int i = 0; i < 1000; i++) {
+            for (int i = 0; i < NOMBRE_PARTICULES; i++) {
                 int x, y;
                 do {
                     x = rand.nextInt(SIZE);
@@ -159,12 +165,29 @@ public class LiquidWar extends Canvas {
             deplacerEquipeClavier(teams.get(1), up, down, left, right);
         }
 
-        for (Team t : teams) {
-            t.recalculerGradient(grilleOccupation);
-        }
+        HashMap<Team, Gradient> gradients = new HashMap<>();
+        forEachAsyncSync(teams, team -> gradients.put(team, team.recalculerGradient(grilleOccupation)));
+        forEachAsyncSync(particules, p -> p.agir(gradients.get(p.getEquipe()), grilleOccupation));
 
-        for (Particule p : particules) {
-            p.agir(p.getEquipe().getGradient(), grilleOccupation);
+    /**
+     * Execute une fonction sur les éléments d'une liste sur des threads en parallèle, et attends leur synchronisation
+     * @param elements Liste d'élément
+     * @param f La fonction à appliquer
+     * @param <T> Le type des éléments
+     */
+    private <T> void forEachAsyncSync(List<T> elements, Consumer<T> f) {
+        try (var executor = Executors.newFixedThreadPool(elements.size())) {
+            // Lance le calcul de gradients sur des threads séparés
+            var futures = elements.stream().map(elt -> executor.submit(() -> f.accept(elt))).toList();
+
+            // Attends que tout les calculs de gradients se terminent avant de lancer les actions sur les particules
+            futures.forEach(future -> {
+                try {
+                    future.get();
+                } catch (InterruptedException | ExecutionException e) {
+                    throw new RuntimeException(e);
+                }
+            });
         }
     }
 
@@ -199,7 +222,7 @@ public class LiquidWar extends Canvas {
         for (Team t : teams) {
             Curseur c = t.getCurseur();
             gc.setStroke(t.getCouleur());
-            gc.setLineWidth(2);
+            gc.setLineWidth(2 * SCALE);
             gc.strokeOval(
                     (c.centre().getX() - c.radius()) * SCALE,
                     (c.centre().getY() - c.radius()) * SCALE,

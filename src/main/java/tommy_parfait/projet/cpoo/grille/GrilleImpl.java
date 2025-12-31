@@ -1,10 +1,10 @@
 package tommy_parfait.projet.cpoo.grille;
 
 import tommy_parfait.projet.cpoo.elements.Element;
+import tommy_parfait.projet.cpoo.utils.Coordonnees;
 
 import java.util.Arrays;
-import java.util.concurrent.locks.ReadWriteLock;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.List;
 
 /**
  * Classe représentant la grille du jeu
@@ -12,8 +12,8 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 public final class GrilleImpl implements GrilleJeu<Element> {
     private final int size;
     private final Element[][] grille;
-    private final ReadWriteLock lock = new ReentrantReadWriteLock(true);
-    // @TODO: Dans le futur: Ne pas bloquer toute la grille lors du changement d'une case
+    //private final ReadWriteLock lock = new ReentrantReadWriteLock(true);
+    private final GridLock lock = new GridLock();
 
     /**
      * Crée une nouvelle grille d'éléments
@@ -30,22 +30,20 @@ public final class GrilleImpl implements GrilleJeu<Element> {
     public Element getCase(int x, int y) {
         if (!estDedans(x, y)) throw new IllegalArgumentException(String.format("Les coordonnées fournies (%d, %d) sont en dehors de la grille!", x, y));
         try {
-            lock.readLock().lock();
+            lock.readLock(Coordonnees.of(x, y));
             return grille[x][y];
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
         } finally {
-            lock.readLock().unlock();
+            lock.readUnlock();
         }
     }
 
     @Override
     public void setCase(int x, int y, Element element) {
         if (!estDedans(x, y)) throw new IllegalArgumentException(String.format("Les coordonnées fournies (%d, %d) sont en dehors de la grille!", x, y));
-        try {
-            lock.writeLock().lock();
-            grille[x][y] = element;
-        } finally {
-            lock.writeLock().unlock();
-        }
+
+        lock.safeWriteLock(Coordonnees.of(x, y), () -> grille[x][y] = element);
     }
 
     @Override
@@ -53,15 +51,17 @@ public final class GrilleImpl implements GrilleJeu<Element> {
         if (!estDedans(x, y)) throw new IllegalArgumentException(String.format("Les coordonnées fournies (%d, %d) sont en dehors de la grille!", x, y));
         if (!estDedans(nx, ny)) throw new IllegalArgumentException(String.format("Les nouvelles coordonnées fournies (%d, %d) sont en dehors de la grille!", nx, ny));
         try {
-            lock.writeLock().lock();
+            lock.writeLock(List.of(Coordonnees.of(x, y), Coordonnees.of(nx, ny)));
             if (checkNull && grille[nx][ny] != null) return false;
 
             grille[nx][ny] = grille[x][y];
             grille[x][y] = null;
 
             return true;
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
         } finally {
-            lock.writeLock().unlock();
+            lock.writeUnlock();
         }
     }
 

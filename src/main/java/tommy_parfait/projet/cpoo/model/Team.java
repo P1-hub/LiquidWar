@@ -6,6 +6,9 @@ import tommy_parfait.projet.cpoo.gradient.Gradient;
 import tommy_parfait.projet.cpoo.grille.GrilleJeu;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 
+import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+
 /**
  * Représente une équipe dans Liquid War
  * Gère sa couleur, son curseur cible et son propre gradient de distance
@@ -17,6 +20,7 @@ public class Team {
     private Curseur curseur;
     private Gradient gradient;
     private final Gradient.GradientBuilder builder;
+    private final ReadWriteLock lock = new ReentrantReadWriteLock(true);
 
     /**
      * Initialise une équipe avec une couleur et une position de départ pour son curseur
@@ -36,15 +40,26 @@ public class Team {
      * @param nouvellePosition Les nouvelles coordonnées du curseur
      */
     public void mettreAJourCurseur(Coordonnees nouvellePosition) {
-        this.curseur = new Curseur(this.curseur.radius(), nouvellePosition);
+        try {
+            lock.writeLock().lock();
+            this.curseur = new Curseur(this.curseur.radius(), nouvellePosition);
+        } finally {
+            lock.writeLock().unlock();
+        }
     }
 
     /**
      * Recalcule le gradient de distance pour cette équipe en fonction de la position actuelle du curseur
      * @param grille La grille de jeu
      */
-    public void recalculerGradient(GrilleJeu<Element> grille) {
-        this.gradient = builder.build(grille, this.curseur);
+    public Gradient recalculerGradient(GrilleJeu<Element> grille) {
+        try {
+            lock.writeLock().lock();
+            this.gradient = builder.build(grille, this.curseur);
+            return gradient;
+        } finally {
+            lock.writeLock().unlock();
+        }
     }
 
     // Getters
@@ -57,10 +72,20 @@ public class Team {
     }
 
     public Curseur getCurseur() {
-        return curseur;
+        try {
+            lock.readLock().lock();
+            return curseur;
+        } finally {
+            lock.readLock().unlock();
+        }
     }
 
     public Gradient getGradient() {
-        return gradient;
+        try {
+            lock.readLock().lock();
+            return gradient;
+        } finally {
+            lock.readLock().unlock();
+        }
     }
 }

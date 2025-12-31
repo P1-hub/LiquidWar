@@ -24,7 +24,17 @@ import java.util.Random;
 
 public class LiquidWar extends Canvas {
 
+    /**
+     * Représente la taille de la grille
+     */
     private static final int SIZE = 400;
+
+    /**
+     * Pour le visuel: Représente par quel facteur multiplier chaque pixel de la grille<br>
+     * (ie: SCALE = 2 veut dire que chaque case de la grille sera représenté par un carré de 2x2)<br>
+     * <b>SCALE doit être strictement positif!</b>
+     */
+    private static final int SCALE = 3;
     private final GraphicsContext gc;
     private final GameMode gameMode;
     private boolean z, q, s, d;
@@ -37,7 +47,7 @@ public class LiquidWar extends Canvas {
     private final Gradient.GradientBuilder builder = GradientClassique::of;
 
     public LiquidWar(GameMode gameMode) {
-        super(SIZE, SIZE);
+        super(SIZE * SCALE, SIZE * SCALE);
         this.gameMode = gameMode;
         this.gc = this.getGraphicsContext2D();
 
@@ -54,8 +64,10 @@ public class LiquidWar extends Canvas {
 
     private void initialiserJeu() {
         teams = new ArrayList<>();
-        teams.add(new Team("Bleu", Color.CYAN, Coordonnees.of(100, 100), builder));
-        teams.add(new Team("Rouge", Color.RED, Coordonnees.of(300, 300), builder));
+        int positionCoin = SIZE / 4;
+
+        teams.add(new Team("Bleu", Color.CYAN, Coordonnees.of(positionCoin, positionCoin), builder));
+        teams.add(new Team("Rouge", Color.RED, Coordonnees.of(3 * positionCoin, 3 * positionCoin), builder));
 
         particules = new ArrayList<>();
         grilleOccupation = new GrilleImpl(SIZE);
@@ -76,12 +88,17 @@ public class LiquidWar extends Canvas {
         }
     }
 
+    private Coordonnees getActualCoords(double x, double y) {
+        return Coordonnees.of((int) x / SCALE, (int) y / SCALE);
+    }
+
     private void initialiserControles() {
         if (gameMode == GameMode.NORMAL) {
             this.setOnMousePressed((MouseEvent e) -> {
                 teamDeplace = null;
                 for (Team t : teams) {
-                    if (t.getCurseur().estDedans((int) e.getX(), (int) e.getY())) {
+                    Coordonnees actualCoords = getActualCoords(e.getX(), e.getY());
+                    if (t.getCurseur().estDedans(actualCoords.getX(), actualCoords.getY())) {
                         teamDeplace = t;
                         break;
                     }
@@ -91,8 +108,12 @@ public class LiquidWar extends Canvas {
 
             this.setOnMouseDragged((MouseEvent e) -> {
                 if (teamDeplace != null) {
-                    if (!grilleOccupation.estDedans((int) e.getX(), (int) e.getY())) return;
-                    teamDeplace.mettreAJourCurseur(Coordonnees.of((int) e.getX(), (int) e.getY()));
+                    Coordonnees actualCoords = getActualCoords(e.getX(), e.getY());
+                    int x = actualCoords.getX();
+                    int y = actualCoords.getY();
+
+                    if (!grilleOccupation.estDedans(x, y)) return;
+                    teamDeplace.mettreAJourCurseur(actualCoords);
                 }
             });
 
@@ -172,7 +193,7 @@ public class LiquidWar extends Canvas {
 
         for (Particule p : particules) {
             gc.setFill(p.getCouleurRendu());
-            gc.fillRect(p.getPosition().getX(), p.getPosition().getY(), 1, 1);
+            gc.fillRect(p.getPosition().getX() * SCALE, p.getPosition().getY() * SCALE, SCALE, SCALE);
         }
 
         for (Team t : teams) {
@@ -180,10 +201,10 @@ public class LiquidWar extends Canvas {
             gc.setStroke(t.getCouleur());
             gc.setLineWidth(2);
             gc.strokeOval(
-                c.centre().getX() - c.radius(), 
-                c.centre().getY() - c.radius(), 
-                c.radius() * 2, 
-                c.radius() * 2
+                    (c.centre().getX() - c.radius()) * SCALE,
+                    (c.centre().getY() - c.radius()) * SCALE,
+                    (c.radius() * 2) * SCALE,
+                    (c.radius() * 2) * SCALE
             );
         }
     }

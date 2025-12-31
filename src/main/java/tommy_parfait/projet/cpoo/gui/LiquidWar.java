@@ -43,6 +43,11 @@ public class LiquidWar extends Canvas {
      */
     private static final int NOMBRE_PARTICULES = 1000;
 
+    /**
+     * Définit le nombre de mise à jour par seconde
+     */
+    public static final int UPDATE_RATE = -1;
+
     private final GraphicsContext gc;
     private final GameMode gameMode;
     private boolean z, q, s, d;
@@ -149,11 +154,19 @@ public class LiquidWar extends Canvas {
     }
 
     private void lancerBoucleDeJeu() {
+        double tempsParFrame = 1.0 / UPDATE_RATE;
+
         AnimationTimer timer = new AnimationTimer() {
+            private long tempsLastFrame = -1;
+
             @Override
             public void handle(long now) {
-                update();
                 render();
+                long tempsDepuisLast = (now - tempsLastFrame) / 100_000_000;
+                if (tempsDepuisLast <= tempsParFrame) return;
+                tempsLastFrame = now;
+
+                update();
             }
         };
         timer.start();

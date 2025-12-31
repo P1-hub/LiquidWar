@@ -2,7 +2,6 @@ package tommy_parfait.projet.cpoo.elements;
 
 import tommy_parfait.projet.cpoo.gradient.Gradient;
 import tommy_parfait.projet.cpoo.grille.GrilleJeu;
-import tommy_parfait.projet.cpoo.model.Particule;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
 import tommy_parfait.projet.cpoo.utils.Pair;
@@ -11,7 +10,7 @@ import static tommy_parfait.projet.cpoo.model.Particule.*;
 
 public sealed interface Action {
 
-    boolean execute(Particule particule, Direction d, GrilleJeu<Element> grille);
+    boolean execute(Vulnerable particule, Direction d, GrilleJeu<Element> grille);
 
     enum TypeAction implements Action {
 
@@ -20,7 +19,7 @@ public sealed interface Action {
         SOIN;
 
         @Override
-        public boolean execute(Particule particule, Direction d, GrilleJeu<Element> grille) {
+        public boolean execute(Vulnerable particule, Direction d, GrilleJeu<Element> grille) {
             if (particule == null || d == null) return false;
             return switch(this) {
                 case DEPLACEMENT -> deplacement(particule, d, grille);
@@ -29,14 +28,14 @@ public sealed interface Action {
             };
         }
 
-        private boolean deplacement(Particule particule, Direction d, GrilleJeu<Element> grille) {
+        private boolean deplacement(Vulnerable particule, Direction d, GrilleJeu<Element> grille) {
             if (particule == null || d == null) return false;
             Coordonnees pos = particule.getPosition();
             Coordonnees nouv = pos.decale(d);
             return grille.deplace(pos, nouv, true);
         }
 
-        private boolean attaque(Particule particule, Direction d, GrilleJeu<Element> grille) {
+        private boolean attaque(Vulnerable particule, Direction d, GrilleJeu<Element> grille) {
             if (particule == null || d == null) return false;
             Element element = grille.getCase(particule.getPosition().decale(d));
 
@@ -49,7 +48,7 @@ public sealed interface Action {
             return false;
         }
 
-        private boolean soigne(Particule particule, Direction d, GrilleJeu<Element> grille) {
+        private boolean soigne(Vulnerable particule, Direction d, GrilleJeu<Element> grille) {
             if (particule == null || d == null) return false;
             if (particule.getEnergie() <= ENERGIE_MIN) return false;
             Element element = grille.getCase(particule.getPosition().decale(d));
@@ -63,7 +62,7 @@ public sealed interface Action {
             return false;
         }
 
-        public static Pair<Action, Direction> executeAction(Particule p, Gradient.TripletMouvement mouvements, GrilleJeu<Element> grille) {
+        public static Pair<Action, Direction> executeAction(Vulnerable p, Gradient.TripletMouvement mouvements, GrilleJeu<Element> grille) {
             if (mouvements == null) return null;
 
             if (DEPLACEMENT.execute(p, mouvements.principale(), grille)) return Pair.of(DEPLACEMENT, mouvements.principale());

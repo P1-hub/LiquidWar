@@ -1,6 +1,7 @@
 package tommy_parfait.projet.cpoo.elements;
 
 import tommy_parfait.projet.cpoo.model.Team;
+import tommy_parfait.projet.cpoo.utils.Coordonnees;
 
 /**
  * Représente les élements pouvant recevoir des dégats
@@ -33,4 +34,10 @@ public interface Vulnerable extends Element {
      * @return L'équipe de l'élément
      */
     Team getEquipe();
+
+    /**
+     * Retourne la position de l'élément
+     * @return La position de l'élément
+     */
+    Coordonnees getPosition();
 }

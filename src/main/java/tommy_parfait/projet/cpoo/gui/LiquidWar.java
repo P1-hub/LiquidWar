@@ -36,7 +36,7 @@ public class LiquidWar extends Canvas {
      * (ie: SCALE = 2 veut dire que chaque case de la grille sera représenté par un carré de 2x2)<br>
      * <b>SCALE doit être strictement positif!</b>
      */
-    private static final int SCALE = 3;
+    private static final int SCALE = 2;
 
     /**
      * Représente le nombre de particules que chaque équipe commence
@@ -46,7 +46,7 @@ public class LiquidWar extends Canvas {
     /**
      * Définit le nombre de mise à jour par seconde
      */
-    public static final int UPDATE_RATE = -1;
+    public static final int UPDATE_RATE = 60;
 
     private final GraphicsContext gc;
     private final GameMode gameMode;

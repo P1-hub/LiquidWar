@@ -12,7 +12,6 @@ import java.util.List;
 public final class GrilleImpl implements GrilleJeu<Element> {
     private final int size;
     private final Element[][] grille;
-    //private final ReadWriteLock lock = new ReentrantReadWriteLock(true);
     private final GridLock lock = new GridLock();
 
     /**
@@ -43,7 +42,14 @@ public final class GrilleImpl implements GrilleJeu<Element> {
     public void setCase(int x, int y, Element element) {
         if (!estDedans(x, y)) throw new IllegalArgumentException(String.format("Les coordonnées fournies (%d, %d) sont en dehors de la grille!", x, y));
 
-        lock.safeWriteLock(Coordonnees.of(x, y), () -> grille[x][y] = element);
+        try {
+            lock.writeLock(Coordonnees.of(x, y));
+            grille[x][y] = element;
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        } finally {
+            lock.writeUnlock();
+        }
     }
 
     @Override

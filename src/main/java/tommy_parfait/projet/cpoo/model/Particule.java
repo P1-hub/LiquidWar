@@ -40,17 +40,19 @@ public final class Particule implements Vulnerable {
      * @param grille La grille contenant les autres particules
      */
     public void agir(Gradient gradient, GrilleJeu<Element> grille) {
+        Gradient.TripletMouvement directions = gradient.getTripletMouvement(position);
+        Pair<Action, Direction> last = Action.TypeAction.executeAction(this, directions, grille);
+
         try {
             lock.writeLock().lock();
-            Gradient.TripletMouvement directions = gradient.getTripletMouvement(position);
-            lastAction = Action.TypeAction.executeAction(this, directions, grille);
-
-            if (lastAction != null && lastAction.getFirst() == Action.TypeAction.DEPLACEMENT) {
+            lastAction = last;
+            if (last != null && last.getFirst() == Action.TypeAction.DEPLACEMENT) {
                 position = position.decale(lastAction.getSecond());
             }
         } finally {
             lock.writeLock().unlock();
         }
+
     }
 
     @Override

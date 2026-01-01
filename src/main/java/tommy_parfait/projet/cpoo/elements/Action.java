@@ -8,10 +8,23 @@ import tommy_parfait.projet.cpoo.utils.Pair;
 
 import static tommy_parfait.projet.cpoo.model.Particule.*;
 
+/**
+ * Représente une action qu'un element vulnérable peut faire
+ */
 public sealed interface Action {
 
+    /**
+     * Execute l'action sur un vulnérable donné
+     * @param particule L'élément vulnérable sur lequel faire l'action
+     * @param d La direction dans laquelle faire l'action
+     * @param grille La grille de jeu
+     * @return {@code true} si l'action a été effectuée, {@code false} sinon
+     */
     boolean execute(Vulnerable particule, Direction d, GrilleJeu<Element> grille);
 
+    /**
+     * Actions possibles par les particules
+     */
     enum TypeAction implements Action {
 
         DEPLACEMENT,
@@ -28,6 +41,13 @@ public sealed interface Action {
             };
         }
 
+        /**
+         * Déplacement d'une particule dans une direction
+         * @param particule L'élément vulnérable sur lequel faire l'action
+         * @param d La direction dans laquelle faire l'action
+         * @param grille La grille de jeu
+         * @return {@code true} si l'action a été effectuée, {@code false} sinon
+         */
         private boolean deplacement(Vulnerable particule, Direction d, GrilleJeu<Element> grille) {
             if (particule == null || d == null) return false;
             Coordonnees pos = particule.getPosition();
@@ -35,6 +55,13 @@ public sealed interface Action {
             return grille.deplace(pos, nouv, true);
         }
 
+        /**
+         * Attaque d'une particule ennemie dans une direction donnée
+         * @param particule L'élément vulnérable sur lequel faire l'action
+         * @param d La direction dans laquelle faire l'action
+         * @param grille La grille de jeu
+         * @return {@code true} si l'action a été effectuée, {@code false} sinon
+         */
         private boolean attaque(Vulnerable particule, Direction d, GrilleJeu<Element> grille) {
             if (particule == null || d == null) return false;
             Element element = grille.getCase(particule.getPosition().decale(d));
@@ -48,6 +75,13 @@ public sealed interface Action {
             return false;
         }
 
+        /**
+         * Soin d'une particule alié dans une direction donnée
+         * @param particule L'élément vulnérable sur lequel faire l'action
+         * @param d La direction dans laquelle faire l'action
+         * @param grille La grille de jeu
+         * @return {@code true} si l'action a été effectuée, {@code false} sinon
+         */
         private boolean soigne(Vulnerable particule, Direction d, GrilleJeu<Element> grille) {
             if (particule == null || d == null) return false;
             if (particule.getEnergie() <= ENERGIE_MIN) return false;
@@ -62,6 +96,15 @@ public sealed interface Action {
             return false;
         }
 
+        /**
+         * Execute une action selon les règles de LiquidWar
+         * @param p L'élément vulnérable sur lequel faire l'action
+         * @param mouvements Représente les différents déplacements possibles
+         * @param grille La grille de jeu
+         * @return Une paire (Action, Direction) représentant l'action qui a été effectuée, ou {@code null} si aucune n'a été faite
+         * @see Gradient.TripletMouvement
+         * @see Action
+         */
         public static Pair<Action, Direction> executeAction(Vulnerable p, Gradient.TripletMouvement mouvements, GrilleJeu<Element> grille) {
             if (mouvements == null) return null;
 

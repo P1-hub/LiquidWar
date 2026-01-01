@@ -24,7 +24,7 @@ import java.util.Random;
 import java.util.concurrent.ForkJoinTask;
 import java.util.function.Consumer;
 
-public class LiquidWar extends Canvas {
+public final class LiquidWar extends Canvas {
 
     /**
      * Représente la taille de la grille
@@ -161,12 +161,13 @@ public class LiquidWar extends Canvas {
 
             @Override
             public void handle(long now) {
-                render();
                 long tempsDepuisLast = (now - tempsLastFrame) / 100_000_000;
-                if (tempsDepuisLast <= tempsParFrame) return;
-                tempsLastFrame = now;
+                if (tempsDepuisLast >= tempsParFrame) {
+                    tempsLastFrame = now;
+                    update();
+                }
 
-                update();
+                render();
             }
         };
         timer.start();

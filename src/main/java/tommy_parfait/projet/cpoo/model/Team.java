@@ -13,7 +13,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * Représente une équipe dans Liquid War
  * Gère sa couleur, son curseur cible et son propre gradient de distance
  */
-public class Team {
+public final class Team {
     
     private final String nom;
     private final Color couleur;

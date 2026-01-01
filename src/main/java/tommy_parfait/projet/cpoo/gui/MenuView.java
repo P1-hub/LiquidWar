@@ -8,7 +8,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
-public class MenuView extends VBox {
+public final class MenuView extends VBox {
 
     private final Button btnJouer;
     private final Button btnLocal;

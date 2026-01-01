@@ -11,7 +11,11 @@ public interface Element {
      */
     boolean estMur();
 
+    /**
+     * Représente un mur
+     */
     Element MUR = new Mur();
+
     class Mur implements Element {
         private Mur() {}
 

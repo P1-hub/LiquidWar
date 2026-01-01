@@ -4,6 +4,9 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.KeyCode;
+import javafx.scene.image.WritableImage;
 
 import tommy_parfait.projet.cpoo.elements.Element;
 import tommy_parfait.projet.cpoo.gradient.Gradient;
@@ -15,8 +18,6 @@ import tommy_parfait.projet.cpoo.model.Team;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.model.Curseur;
 import tommy_parfait.projet.cpoo.utils.GameMode;
-import javafx.scene.input.KeyEvent;
-import javafx.scene.input.KeyCode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,6 +59,7 @@ public final class LiquidWar extends Canvas {
     private GrilleJeu<Element> grilleOccupation;
     private Team teamDeplace = null;
     private final Gradient.GradientBuilder builder = GradientClassique::of;
+    private javafx.scene.image.WritableImage backgroundImage;
 
     public LiquidWar(GameMode gameMode) {
         super(SIZE * SCALE, SIZE * SCALE);
@@ -99,6 +101,21 @@ public final class LiquidWar extends Canvas {
                 grilleOccupation.setCase(x, y, p);
             }
         }
+
+        Canvas tempCanvas = new Canvas(SIZE * SCALE, SIZE * SCALE);
+        GraphicsContext tempGc = tempCanvas.getGraphicsContext2D();
+
+        tempGc.setFill(Color.BLACK);
+        tempGc.fillRect(0, 0, tempCanvas.getWidth(), tempCanvas.getHeight());
+        tempGc.setFill(Color.WHITE);
+        for (int x = 0; x < SIZE; x++) {
+            for (int y = 0; y < SIZE; y++) {
+                if (grilleOccupation.estMur(x, y)) {
+                    tempGc.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
+                }
+            }
+        }
+        this.backgroundImage = tempCanvas.snapshot(null, null);
     }
 
     private Coordonnees getActualCoords(double x, double y) {
@@ -217,8 +234,13 @@ public final class LiquidWar extends Canvas {
     }
 
     private void render() {
+
+    if (backgroundImage != null) {
+        gc.drawImage(backgroundImage, 0, 0);
+    } else {
         gc.setFill(Color.BLACK);
         gc.fillRect(0, 0, getWidth(), getHeight());
+    }
 
         for (Particule p : particules) {
             gc.setFill(p.getCouleurRendu());

@@ -59,7 +59,7 @@ public final class LiquidWar extends Canvas {
     private GrilleJeu<Element> grilleOccupation;
     private Team teamDeplace = null;
     private final Gradient.GradientBuilder builder = GradientClassique::of;
-    private javafx.scene.image.WritableImage backgroundImage;
+    private WritableImage backgroundImage;
 
     public LiquidWar(GameMode gameMode) {
         super(SIZE * SCALE, SIZE * SCALE);
@@ -100,6 +100,10 @@ public final class LiquidWar extends Canvas {
                 particules.add(p);
                 grilleOccupation.setCase(x, y, p);
             }
+        }
+        for (int x = 150; x < 250; x++) {
+            grilleOccupation.setCase(x, 150, Element.MUR);
+            grilleOccupation.setCase(x, 250, Element.MUR);
         }
 
         Canvas tempCanvas = new Canvas(SIZE * SCALE, SIZE * SCALE);

@@ -87,6 +87,11 @@ public final class LiquidWar extends Canvas {
         particules = new ArrayList<>();
         grilleOccupation = new GrilleImpl(SIZE);
 
+        for (int x = 150; x < 250; x++) {
+            grilleOccupation.setCase(x, 150, Element.MUR);
+            grilleOccupation.setCase(x, 250, Element.MUR);
+        }
+
         Random rand = new Random();
         for (Team t : teams) {
             for (int i = 0; i < NOMBRE_PARTICULES; i++) {
@@ -100,10 +105,6 @@ public final class LiquidWar extends Canvas {
                 particules.add(p);
                 grilleOccupation.setCase(x, y, p);
             }
-        }
-        for (int x = 150; x < 250; x++) {
-            grilleOccupation.setCase(x, 150, Element.MUR);
-            grilleOccupation.setCase(x, 250, Element.MUR);
         }
 
         Canvas tempCanvas = new Canvas(SIZE * SCALE, SIZE * SCALE);

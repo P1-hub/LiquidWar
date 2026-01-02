@@ -14,14 +14,5 @@ public interface Element {
     /**
      * Représente un mur
      */
-    Element MUR = new Mur();
-
-    class Mur implements Element {
-        private Mur() {}
-
-        @Override
-        public boolean estMur() {
-            return true;
-        }
-    }
+    Element MUR = () -> true;
 }

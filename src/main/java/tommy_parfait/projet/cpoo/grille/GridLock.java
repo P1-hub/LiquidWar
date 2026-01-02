@@ -5,10 +5,12 @@ import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Une classe permettant de créer un verrou selon les coordonnées
- *
+ * Autorise plusieurs lectures simultanées
  */
 public final class GridLock {
 
@@ -21,9 +23,11 @@ public final class GridLock {
      * @return {@code true} si on peut écrire aux coordonnées actuelles, {@code false} sinon
      */
     private boolean estDisponibleWrite(List<Coordonnees> coords) {
+        // Si ce n'est déjà pas disponible en lecture, alors ce ne sera pas disponible en écriture
         if (!estDisponibleRead(coords)) return false;
-        List<Coordonnees> listRead = readers.values().stream().flatMap(Collection::stream).toList();
 
+        // Sinon, on vérifie que personne n'est déjà en train de lire les coordonnés passés
+        Set<Coordonnees> listRead = readers.values().stream().flatMap(Collection::stream).collect(Collectors.toSet());
         return coords.stream().noneMatch(listRead::contains);
     }
 
@@ -33,7 +37,8 @@ public final class GridLock {
      * @return {@code true} si on peut lire aux coordonnées actuelles, {@code false} sinon
      */
     private boolean estDisponibleRead(List<Coordonnees> coords) {
-        List<Coordonnees> listRead = readers.values().stream().flatMap(Collection::stream).toList();
+        // On vérifie que personne n'est en train de mettre à jour les coordonnées qu'on essaye de lire
+        Set<Coordonnees> listRead = writers.values().stream().flatMap(Collection::stream).collect(Collectors.toSet());
 
         return coords.stream().noneMatch(listRead::contains);
     }

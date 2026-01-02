@@ -6,6 +6,8 @@ import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
 import tommy_parfait.projet.cpoo.utils.Pair;
 
+import java.util.Set;
+
 import static tommy_parfait.projet.cpoo.model.Particule.*;
 
 /**
@@ -97,6 +99,22 @@ public sealed interface Action {
         }
 
         /**
+         * Tente d'executer une action sur une liste de directions donnée
+         * @param particule La particule sur laquelle executer l'action
+         * @param directions La liste des directions possibles
+         * @param grille La grille de jeu
+         * @return Une direction pour laquelle l'action a été effectuée, ou {@code null} si aucune n'a pu être faite
+         */
+        private Direction execute(Vulnerable particule, Set<Direction> directions, GrilleJeu<Element> grille) {
+            if (particule == null || directions == null) return null;
+            for (Direction direction : directions) {
+                if (this.execute(particule, direction, grille)) return direction;
+            }
+
+            return null;
+        }
+
+        /**
          * Execute une action selon les règles de LiquidWar
          * @param p L'élément vulnérable sur lequel faire l'action
          * @param mouvements Représente les différents déplacements possibles
@@ -108,14 +126,23 @@ public sealed interface Action {
         public static Pair<Action, Direction> executeAction(Vulnerable p, Gradient.TripletMouvement mouvements, GrilleJeu<Element> grille) {
             if (mouvements == null) return null;
 
-            if (DEPLACEMENT.execute(p, mouvements.principale(), grille)) return Pair.of(DEPLACEMENT, mouvements.principale());
-            if (DEPLACEMENT.execute(p, mouvements.bonne(), grille)) return Pair.of(DEPLACEMENT, mouvements.bonne());
-            if (DEPLACEMENT.execute(p, mouvements.acceptable(), grille)) return Pair.of(DEPLACEMENT, mouvements.acceptable());
+            Direction mouvement = DEPLACEMENT.execute(p, mouvements.principale(), grille);
+            if (mouvement != null) return Pair.of(DEPLACEMENT, mouvement);
 
-            if (ATTAQUE.execute(p, mouvements.principale(), grille)) return Pair.of(ATTAQUE, mouvements.principale());
-            if (ATTAQUE.execute(p, mouvements.bonne(), grille)) return Pair.of(ATTAQUE, mouvements.bonne());
+            mouvement = DEPLACEMENT.execute(p, mouvements.bonne(), grille);
+            if (mouvement != null) return Pair.of(DEPLACEMENT, mouvement);
 
-            if (SOIN.execute(p, mouvements.principale(), grille)) return Pair.of(SOIN, mouvements.principale());
+            mouvement = DEPLACEMENT.execute(p, mouvements.acceptable(), grille);
+            if (mouvement != null) return Pair.of(DEPLACEMENT, mouvement);
+
+            mouvement = ATTAQUE.execute(p, mouvements.principale(), grille);
+            if (mouvement != null) return Pair.of(ATTAQUE, mouvement);
+
+            mouvement = ATTAQUE.execute(p, mouvements.bonne(), grille);
+            if (mouvement != null) return Pair.of(ATTAQUE, mouvement);
+
+            mouvement = SOIN.execute(p, mouvements.principale(), grille);
+            if (mouvement != null) return Pair.of(SOIN, mouvement);
 
             return null;
         }

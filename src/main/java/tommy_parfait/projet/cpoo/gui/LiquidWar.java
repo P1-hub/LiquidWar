@@ -154,6 +154,31 @@ public final class LiquidWar extends Canvas {
             this.setOnMouseReleased((MouseEvent e) -> teamDeplace = null);
         }
 
+        if(gameMode == GameMode.VERSUS_IA){
+            this.setOnMousePressed((MouseEvent e) -> {
+                teamDeplace = null;
+                Team t = teams.get(0);
+                Coordonnees actualCoords = getActualCoords(e.getX(), e.getY());
+                if (t.getCurseur().estDedans(actualCoords.getX(), actualCoords.getY())) {
+                    teamDeplace = t;
+                }
+            });
+        
+
+            this.setOnMouseDragged((MouseEvent e) -> {
+                if (teamDeplace != null) {
+                    Coordonnees actualCoords = getActualCoords(e.getX(), e.getY());
+                    int x = actualCoords.getX();
+                    int y = actualCoords.getY();
+
+                    if (!grilleOccupation.estDedans(x, y)) return;
+                    teamDeplace.mettreAJourCurseur(actualCoords);
+                }
+            });
+
+            this.setOnMouseReleased((MouseEvent e) -> teamDeplace = null);
+        }
+
 
         if (gameMode == GameMode.LOCAL) {
             this.setOnKeyPressed((KeyEvent e) -> updateKey(e.getCode(), true));
@@ -199,6 +224,10 @@ public final class LiquidWar extends Canvas {
         if (gameMode == GameMode.LOCAL) {
             deplacerEquipeClavier(teams.get(0), z, s, q, d);
             deplacerEquipeClavier(teams.get(1), up, down, left, right);
+        }
+
+        if (gameMode == GameMode.VERSUS_IA) {
+            updateIA();
         }
 
         forEachAsyncSync(teams, team -> team.recalculerGradient(grilleOccupation));
@@ -262,5 +291,9 @@ public final class LiquidWar extends Canvas {
                     (c.radius() * 2) * SCALE
             );
         }
+    }
+
+    private void updateIA() {
+        
     }
 }

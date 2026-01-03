@@ -295,5 +295,22 @@ public final class LiquidWar extends Canvas {
 
     private void updateIA() {
         
+        Team iaTeam = teams.get(1);
+        Team adversaire = teams.get(0);
+
+        Coordonnees cible = adversaire.getCurseur().centre();
+        Coordonnees currentPos = iaTeam.getCurseur().centre();
+
+        int dx = Integer.compare(cible.getX(), currentPos.getX());
+        int dy = Integer.compare(cible.getY(), currentPos.getY());
+
+        int speed = 5;
+        int nextX = currentPos.getX() + (dx * speed);
+        int nextY = currentPos.getY() + (dy * speed);
+
+        if (grilleOccupation.estDedans(nextX, nextY)) {
+            iaTeam.mettreAJourCurseur(Coordonnees.of(nextX, nextY));
+        }
+
     }
 }

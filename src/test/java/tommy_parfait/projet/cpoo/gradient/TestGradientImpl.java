@@ -1,7 +1,6 @@
 package tommy_parfait.projet.cpoo.gradient;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestFactory;
 import tommy_parfait.projet.cpoo.elements.Element;
 import tommy_parfait.projet.cpoo.grille.GrilleImpl;
 import tommy_parfait.projet.cpoo.grille.GrilleJeu;
@@ -55,8 +54,50 @@ public class TestGradientImpl {
 
         for (int i = 1; i < 5; i++)  {
             for (int j = 1; j < 5; j++)  {
-                if (c.estDedans(i, j)) assertEquals(0, g.getValeurGradient(i, j));
-                else assertTrue(g.getValeurGradient(i, j) != 0);
+                if (c.estDedans(i, j)) assertEquals(0, g.getValeurGradient(i, j), String.format("Failed on (%d, %d)", i, j));
+                else assertTrue(g.getValeurGradient(i, j) != 0, String.format("Failed on (%d, %d)", i, j));
+            }
+        }
+    }
+
+    @Test
+    public void testClassiqueCurseurCentre() {
+        int[][] grad_curseur = {
+                {3, 2, 1, 2, 3},
+                {2, 1, 0, 1, 2},
+                {1, 0, 0, 0, 1},
+                {2, 1, 0, 1, 2},
+                {3, 2, 1, 2, 3},
+        };
+
+        GrilleJeu<Element> grille = new GrilleImpl(5);
+        Curseur c = new Curseur(1, Coordonnees.of(2, 2));
+        Gradient g = GradientClassique.of(grille, c);
+
+        for (int i = 1; i < 5; i++)  {
+            for (int j = 1; j < 5; j++)  {
+                assertEquals(grad_curseur[i][j], g.getValeurGradient(i, j), String.format("Failed on (%d, %d)", i, j));
+            }
+        }
+    }
+
+    @Test
+    public void testClassiqueOffCentre() {
+        int[][] grad_curseur = {
+                {6, 5, 4, 3, 4},
+                {5, 4, 3, 2, 3},
+                {4, 3, 2, 1, 2},
+                {3, 2, 1, 0, 1},
+                {2, 1, 0, 0, 0},
+        };
+
+        GrilleJeu<Element> grille = new GrilleImpl(5);
+        Curseur c = new Curseur(1, Coordonnees.of(4, 3));
+        Gradient g = GradientClassique.of(grille, c);
+
+        for (int i = 1; i < 5; i++)  {
+            for (int j = 1; j < 5; j++)  {
+                assertEquals(grad_curseur[i][j], g.getValeurGradient(i, j), String.format("Failed on (%d, %d)", i, j));
             }
         }
     }

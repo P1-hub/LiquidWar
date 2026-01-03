@@ -5,8 +5,10 @@ import org.junit.jupiter.api.Test;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 
 import java.util.Random;
+import java.util.concurrent.Callable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static tommy_parfait.projet.cpoo.utils.TestsParallele.createAndAwaitResult;
 
 
 public class TestParticule {
@@ -54,5 +56,54 @@ public class TestParticule {
         p.recevoirDegats(100, equipe2);
 
         assertEquals(equipe2, p.getEquipe());
+    }
+
+    @Test
+    public void testDegatsMultiThread() {
+        double damagePer = 0.5 / nbTests;
+        double total = damagePer * nbTests;
+
+        Particule p = new Particule(Coordonnees.of(0, 0), equipe);
+
+        double startingHealth = p.getEnergie();
+        Callable<Double> func = () -> {
+            Random r = new Random();
+            try {
+                Thread.sleep(r.nextLong(1500));
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            return p.recevoirDegats(damagePer, null);
+        };
+
+        var liste = createAndAwaitResult(nbTests, func);
+        liste.forEach(e -> assertEquals(damagePer, e, 0.0000001));
+
+        assertEquals(startingHealth - total, p.getEnergie(), 0.000001);
+    }
+
+    @Test
+    public void testSoinsMultiThread() {
+        double healingPer = 0.5 / nbTests;
+        double total = healingPer * nbTests;
+
+        Particule p = new Particule(Coordonnees.of(0, 0), equipe);
+        p.recevoirDegats(0.6, null);
+
+        double startingHealth = p.getEnergie();
+        Callable<Double> func = () -> {
+            Random r = new Random();
+            try {
+                Thread.sleep(r.nextLong(1500));
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            return p.recevoirSoin(healingPer);
+        };
+
+        var liste = createAndAwaitResult(nbTests, func);
+        liste.forEach(e -> assertEquals(healingPer, e, 0.0000001));
+
+        assertEquals(startingHealth + total, p.getEnergie(), 0.000001);
     }
 }

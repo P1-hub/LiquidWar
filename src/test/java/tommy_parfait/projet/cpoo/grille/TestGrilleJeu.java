@@ -5,10 +5,12 @@ import tommy_parfait.projet.cpoo.elements.Element;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static tommy_parfait.projet.cpoo.utils.TestsParallele.createAndAwaitResultIndexed;
 
 public class TestGrilleJeu {
 
@@ -121,7 +123,6 @@ public class TestGrilleJeu {
     public void testMurs() {
         GrilleJeu<Element> grille = new GrilleImpl(10);
 
-        Random r = new Random();
         Element mur = () -> true;
         Element nonMur = () -> false;
 
@@ -143,5 +144,20 @@ public class TestGrilleJeu {
                 assertEquals(resMur, grille.estMur(Coordonnees.of(i, j)));
             }
         }
+    }
+
+    @Test
+    public void testDeplacementAsync() {
+        int nbthreads = 100;
+        GrilleImpl grille = new GrilleImpl(nbthreads);
+
+        for (int i = 0; i < nbthreads; i++) {
+            grille.setCase(0, i, () -> true);
+        }
+
+        List<Boolean> deplacements =
+                createAndAwaitResultIndexed(nbthreads, (i) -> () -> grille.deplace(0, i, 5, 0, true));
+
+        assertEquals(1, deplacements.stream().filter(r -> r).count());
     }
 }

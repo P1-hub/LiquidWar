@@ -12,6 +12,7 @@ public final class MenuView extends VBox {
 
     private final Button btnJouer;
     private final Button btnLocal;
+    private final Button btnIA;
     private final Button btnAide;
     private final Button btnQuitter;
 
@@ -30,10 +31,11 @@ public final class MenuView extends VBox {
 
         btnJouer = creerBouton("JOUER");
         btnLocal = creerBouton("LOCAL");
+        btnIA = creerBouton("VERSUS IA");
         btnAide = creerBouton("AIDE");
         btnQuitter = creerBouton("QUITTER");
 
-        this.getChildren().addAll(titre, btnJouer, btnLocal, btnAide, btnQuitter);
+        this.getChildren().addAll(titre, btnJouer, btnLocal, btnIA, btnAide, btnQuitter);
     }
 
     private Button creerBouton(String texte) {
@@ -54,5 +56,8 @@ public final class MenuView extends VBox {
     }
     public Button getBtnLocal() {
         return btnLocal;
+    }
+    public Button getBtnIA() {
+        return btnIA;
     }
 }

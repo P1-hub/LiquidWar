@@ -26,6 +26,7 @@ public class Main extends Application {
 
         menuView.getBtnJouer().setOnAction(e -> lancerLeJeu(GameMode.NORMAL));
         menuView.getBtnLocal().setOnAction(e -> lancerLeJeu(GameMode.LOCAL));
+        menuView.getBtnIA().setOnAction(e -> lancerLeJeu(GameMode.VERSUS_IA));
 
         menuView.getBtnAide().setOnAction(e -> {
             Alert alert = new Alert(Alert.AlertType.INFORMATION);

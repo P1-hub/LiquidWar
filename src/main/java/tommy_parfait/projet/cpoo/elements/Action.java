@@ -70,7 +70,7 @@ public sealed interface Action {
 
             if (element instanceof Vulnerable cible) {
                 if (cible.getEquipe() == particule.getEquipe()) return false;
-                double dmg = cible.recevoirDegats(TRANSFERT_RATIO, particule.getEquipe());
+                double dmg = cible.recevoirDegats(particule.getTransferRatio(), particule.getEquipe());
                 particule.recevoirSoin(dmg);
                 return true;
             }
@@ -86,12 +86,13 @@ public sealed interface Action {
          */
         private boolean soigne(Vulnerable particule, Direction d, GrilleJeu<Element> grille) {
             if (particule == null || d == null) return false;
-            if (particule.getEnergie() <= ENERGIE_MIN) return false;
+            if (particule.getEnergie() <= particule.getMinEnergie()) return false;
             Element element = grille.getCase(particule.getPosition().decale(d));
 
-            if (element instanceof Vulnerable ami && particule.getEnergie() < ENERGIE_MAX) {
+            if (element instanceof Vulnerable ami && ami.getEnergie() < ami.getMaxEnergie()) {
                 if (ami.getEquipe() != particule.getEquipe()) return false;
-                double valSoigne = ami.recevoirSoin(TRANSFERT_RATIO);
+                double maxSoin = Math.min(particule.getTransferRatio(), particule.getEnergie() - particule.getMinEnergie());
+                double valSoigne = ami.recevoirSoin(maxSoin);
                 particule.recevoirDegats(valSoigne, particule.getEquipe());
                 return true;
             }

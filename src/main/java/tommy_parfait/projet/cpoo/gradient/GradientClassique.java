@@ -47,7 +47,7 @@ public final class GradientClassique implements Gradient {
     public void calculerGradiant(int startingX, int startingY) {
         if (!isWithinBounds(startingX, startingY)) throw new IllegalArgumentException("Les coordonnées de départ sont en dehors du tableau!");
 
-        board[startingX][startingY] = 0;
+        board[startingY][startingX] = 0;
 
         calculerProchaineEtape(List.of(Coordonnees.of(startingX, startingY)), 1);
     }
@@ -70,7 +70,7 @@ public final class GradientClassique implements Gradient {
                 if (!curseur.estDedans(nx, ny)) continue;
 
                 startingCoords.add(Coordonnees.of(nx, ny));
-                board[nx][ny] = 0;
+                board[ny][nx] = 0;
             }
         }
 
@@ -93,12 +93,12 @@ public final class GradientClassique implements Gradient {
                 int nx = x + direction.dx;
                 int ny = y + direction.dy;
                 if (!isWithinBounds(nx, ny)) continue;
-                if (board[nx][ny] != -1) continue;
+                if (board[ny][nx] != -1) continue;
 
                 prochaine.add(Coordonnees.of(nx, ny));
                 int value = grille.estMur(nx, ny) ? Integer.MIN_VALUE : n;
 
-                board[nx][ny] = value;
+                board[ny][nx] = value;
 
             }
         }
@@ -109,7 +109,7 @@ public final class GradientClassique implements Gradient {
     @Override
     public int getValeurGradient(int x, int y) {
         if (!isWithinBounds(x, y)) throw new IllegalArgumentException(String.format("Les coordonnées fournies (%d, %d) sont en dehors de la grille!", x, y));
-        return board[x][y];
+        return board[y][x];
     }
 
     @Override

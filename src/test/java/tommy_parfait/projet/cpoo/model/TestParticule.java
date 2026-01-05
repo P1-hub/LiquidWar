@@ -69,7 +69,7 @@ public class TestParticule {
         Callable<Double> func = () -> {
             Random r = new Random();
             try {
-                Thread.sleep(r.nextLong(1500));
+                Thread.sleep(r.nextLong(500));
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
@@ -94,7 +94,7 @@ public class TestParticule {
         Callable<Double> func = () -> {
             Random r = new Random();
             try {
-                Thread.sleep(r.nextLong(1500));
+                Thread.sleep(r.nextLong(500));
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }

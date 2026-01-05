@@ -22,7 +22,6 @@ public final class Particule implements Vulnerable {
     private Team equipe;
     private double energie;
     private final ReadWriteLock lock = new ReentrantReadWriteLock(true);
-    private Pair<Action, Direction> lastAction = null;
 
     public static final double ENERGIE_MAX = 1.0;
     public static final double ENERGIE_MIN = 0.1;
@@ -38,17 +37,18 @@ public final class Particule implements Vulnerable {
      * Calcule la prochaine action de la particule selon les 7 priorités
      * @param gradient Le gradient de distance de l'équipe actuelle
      * @param grille La grille contenant les autres particules
+     * @return L'action effectuée par cette particule
      */
-    public void agir(Gradient gradient, GrilleJeu<Element> grille) {
+    public Pair<Action, Direction> agir(Gradient gradient, GrilleJeu<Element> grille) {
         Gradient.TripletMouvement directions = gradient.getTripletMouvement(position);
         Pair<Action, Direction> last = Action.TypeAction.executeAction(this, directions, grille);
 
         try {
             lock.writeLock().lock();
-            lastAction = last;
             if (last != null && last.getFirst() == Action.TypeAction.DEPLACEMENT) {
-                position = position.decale(lastAction.getSecond());
+                position = position.decale(last.getSecond());
             }
+            return last;
         } finally {
             lock.writeLock().unlock();
         }
@@ -86,19 +86,6 @@ public final class Particule implements Vulnerable {
             return montantActuel;
         } finally {
             lock.writeLock().unlock();
-        }
-    }
-
-    /**
-     * Retourne la dernière action effectuée par cette particule
-     * @return Une paire (Action effectuée, Direction) correspondante à la dernière action effectuée
-     */
-    public Pair<Action, Direction> getLastAction() {
-        try {
-            lock.readLock().lock();
-            return lastAction;
-        } finally {
-            lock.readLock().unlock();
         }
     }
 
@@ -144,6 +131,15 @@ public final class Particule implements Vulnerable {
             lock.readLock().unlock();
         }
     }
+
+    @Override
+    public double getMaxEnergie() { return ENERGIE_MAX; }
+
+    @Override
+    public double getTransferRatio() { return TRANSFERT_RATIO; }
+
+    @Override
+    public double getMinEnergie() { return ENERGIE_MIN; }
 
     @Override
     public boolean estMur() { return false; }

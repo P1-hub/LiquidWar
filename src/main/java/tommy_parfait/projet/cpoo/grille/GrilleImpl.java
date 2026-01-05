@@ -30,7 +30,7 @@ public final class GrilleImpl implements GrilleJeu<Element> {
         if (!estDedans(x, y)) throw new IllegalArgumentException(String.format("Les coordonnées fournies (%d, %d) sont en dehors de la grille!", x, y));
         try {
             lock.readLock(Coordonnees.of(x, y));
-            return grille[x][y];
+            return grille[y][x];
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         } finally {
@@ -44,7 +44,7 @@ public final class GrilleImpl implements GrilleJeu<Element> {
 
         try {
             lock.writeLock(Coordonnees.of(x, y));
-            grille[x][y] = element;
+            grille[y][x] = element;
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         } finally {
@@ -58,10 +58,10 @@ public final class GrilleImpl implements GrilleJeu<Element> {
         if (!estDedans(nx, ny)) throw new IllegalArgumentException(String.format("Les nouvelles coordonnées fournies (%d, %d) sont en dehors de la grille!", nx, ny));
         try {
             lock.writeLock(List.of(Coordonnees.of(x, y), Coordonnees.of(nx, ny)));
-            if (checkNull && grille[nx][ny] != null) return false;
+            if (checkNull && grille[ny][nx] != null) return false;
 
-            grille[nx][ny] = grille[x][y];
-            grille[x][y] = null;
+            grille[ny][nx] = grille[y][x];
+            grille[y][x] = null;
 
             return true;
         } catch (InterruptedException e) {

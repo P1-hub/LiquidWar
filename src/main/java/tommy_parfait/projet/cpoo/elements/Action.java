@@ -8,8 +8,6 @@ import tommy_parfait.projet.cpoo.utils.Pair;
 
 import java.util.Set;
 
-import static tommy_parfait.projet.cpoo.model.Particule.*;
-
 /**
  * Représente une action qu'un element vulnérable peut faire
  */

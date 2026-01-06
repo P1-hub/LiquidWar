@@ -1,4 +1,4 @@
-package tommy_parfait.projet.cpoo.grille;
+package tommy_parfait.projet.cpoo.elements;
 
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 

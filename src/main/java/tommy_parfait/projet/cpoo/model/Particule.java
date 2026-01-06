@@ -1,11 +1,7 @@
 package tommy_parfait.projet.cpoo.model;
 
 import javafx.scene.paint.Color;
-import tommy_parfait.projet.cpoo.elements.Action;
-import tommy_parfait.projet.cpoo.elements.Element;
-import tommy_parfait.projet.cpoo.elements.Vulnerable;
-import tommy_parfait.projet.cpoo.gradient.Gradient;
-import tommy_parfait.projet.cpoo.grille.GrilleJeu;
+import tommy_parfait.projet.cpoo.elements.*;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
 import tommy_parfait.projet.cpoo.utils.Pair;
@@ -17,9 +13,9 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * Représente une particule
  */
 public final class Particule implements Vulnerable {
-    
+
     private Coordonnees position;
-    private Team equipe;
+    private Equipe equipe;
     private double energie;
     private final ReadWriteLock lock = new ReentrantReadWriteLock(true);
 
@@ -27,7 +23,7 @@ public final class Particule implements Vulnerable {
     public static final double ENERGIE_MIN = 0.1;
     public static final double TRANSFERT_RATIO = 0.05;
 
-    public Particule(Coordonnees position, Team equipe) {
+    public Particule(Coordonnees position, Equipe equipe) {
         this.position = position;
         this.equipe = equipe;
         this.energie = ENERGIE_MAX;
@@ -56,7 +52,7 @@ public final class Particule implements Vulnerable {
     }
 
     @Override
-    public double recevoirDegats(double montant, Team nouvelAssaillant) {
+    public double recevoirDegats(double montant, Equipe nouvelAssaillant) {
         if (montant < 0) return -recevoirSoin(-montant);
 
         try {
@@ -113,7 +109,7 @@ public final class Particule implements Vulnerable {
     }
 
     @Override
-    public Team getEquipe() {
+    public Equipe getEquipe() {
         try {
             lock.readLock().lock();
             return equipe;
@@ -143,4 +139,8 @@ public final class Particule implements Vulnerable {
 
     @Override
     public boolean estMur() { return false; }
+
+    public static Vulnerable builder(Coordonnees c, Equipe e) {
+        return new Particule(c, e);
+    }
 }

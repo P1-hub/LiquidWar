@@ -14,8 +14,8 @@ import static tommy_parfait.projet.cpoo.utils.TestsParallele.createAndAwaitResul
  * Tests sur les particules seules
  */
 public class TestParticule {
-    private final Team equipe = new Team("Test", Color.GREEN, Coordonnees.of(0, 0), null);
-    private final Team equipe2 = new Team("Test2", Color.RED, Coordonnees.of(0, 0), null);
+    private final Team equipe = new Team("Test", Color.GREEN, Coordonnees.of(0, 0), CurseurImpl::new, null);
+    private final Team equipe2 = new Team("Test2", Color.RED, Coordonnees.of(0, 0), CurseurImpl::new, null);
 
     private final int nbTests = 100;
 

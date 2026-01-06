@@ -2,7 +2,7 @@ package tommy_parfait.projet.cpoo.utils;
 
 import tommy_parfait.projet.cpoo.elements.Element;
 import tommy_parfait.projet.cpoo.elements.Vulnerable;
-import tommy_parfait.projet.cpoo.grille.GrilleJeu;
+import tommy_parfait.projet.cpoo.elements.GrilleJeu;
 
 public class Formateur {
     private Formateur() {}

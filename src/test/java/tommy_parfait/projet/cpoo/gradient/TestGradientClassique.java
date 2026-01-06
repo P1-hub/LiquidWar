@@ -2,9 +2,10 @@ package tommy_parfait.projet.cpoo.gradient;
 
 import org.junit.jupiter.api.Test;
 import tommy_parfait.projet.cpoo.elements.Element;
+import tommy_parfait.projet.cpoo.elements.Gradient;
 import tommy_parfait.projet.cpoo.grille.GrilleImpl;
-import tommy_parfait.projet.cpoo.grille.GrilleJeu;
-import tommy_parfait.projet.cpoo.model.Curseur;
+import tommy_parfait.projet.cpoo.elements.GrilleJeu;
+import tommy_parfait.projet.cpoo.model.CurseurImpl;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 
 import java.util.Random;
@@ -48,7 +49,7 @@ public class TestGradientClassique {
 
     @Test
     public void testClassiqueCurseur() {
-        Curseur c = new Curseur(1.5, Coordonnees.of(2, 2));
+        CurseurImpl c = new CurseurImpl(1.5, Coordonnees.of(2, 2));
         GrilleJeu<Element> grille = new GrilleImpl(5);
         Gradient g = GradientClassique.of(grille, c);
 
@@ -71,7 +72,7 @@ public class TestGradientClassique {
         };
 
         GrilleJeu<Element> grille = new GrilleImpl(5);
-        Curseur c = new Curseur(1, Coordonnees.of(2, 2));
+        CurseurImpl c = new CurseurImpl(1, Coordonnees.of(2, 2));
         Gradient g = GradientClassique.of(grille, c);
 
         for (int i = 1; i < 5; i++)  {
@@ -92,7 +93,7 @@ public class TestGradientClassique {
         };
 
         GrilleJeu<Element> grille = new GrilleImpl(5);
-        Curseur c = new Curseur(1, Coordonnees.of(4, 3));
+        CurseurImpl c = new CurseurImpl(1, Coordonnees.of(4, 3));
         Gradient g = GradientClassique.of(grille, c);
 
         for (int i = 1; i < 5; i++)  {

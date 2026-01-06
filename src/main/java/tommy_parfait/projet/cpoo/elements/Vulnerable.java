@@ -1,8 +1,6 @@
 package tommy_parfait.projet.cpoo.elements;
 
-import tommy_parfait.projet.cpoo.gradient.Gradient;
-import tommy_parfait.projet.cpoo.grille.GrilleJeu;
-import tommy_parfait.projet.cpoo.model.Team;
+import javafx.scene.paint.Color;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
 import tommy_parfait.projet.cpoo.utils.Pair;
@@ -42,7 +40,7 @@ public interface Vulnerable extends Element {
      * @param nouvelAssaillant L'équipe d'où provient les dégats
      * @return La quantité de dégats subie (Peut être inferieure à montant si getEnergie() < montant)
      */
-    double recevoirDegats(double montant, Team nouvelAssaillant);
+    double recevoirDegats(double montant, Equipe nouvelAssaillant);
 
     /**
      * Recevoir des soins
@@ -55,7 +53,7 @@ public interface Vulnerable extends Element {
      * Savoir l'équipe de l'élément
      * @return L'équipe de l'élément
      */
-    Team getEquipe();
+    Equipe getEquipe();
 
     /**
      * Retourne la position de l'élément
@@ -64,10 +62,25 @@ public interface Vulnerable extends Element {
     Coordonnees getPosition();
 
     /**
+     * Retourne la couleur de l'élément, en fonction de sa vie actuelle
+     * @return La couleur de l'élément
+     */
+    Color getCouleurRendu();
+
+    /**
      * Effectue une action en fonction du gradient / la grille de jeu
      * @param g Le gradient sur lequel se baser
      * @param grilleJeu La grille de jeu actuelle
      * @return Une paire (Action, direction) correspondant à l'action effectuée, et dans quelle direction elle a été faite
      */
     Pair<Action, Direction> agir(Gradient g, GrilleJeu<Element> grilleJeu);
+
+    @FunctionalInterface
+    interface VulnerableBuilder {
+        Vulnerable build(Coordonnees c, Equipe e);
+
+        default Vulnerable build(int x, int y, Equipe e) {
+            return build(new Coordonnees(x, y), e);
+        }
+    }
 }

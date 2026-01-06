@@ -1,5 +1,10 @@
 package tommy_parfait.projet.cpoo.main;
 
+import tommy_parfait.projet.cpoo.elements.Curseur;
+import tommy_parfait.projet.cpoo.elements.Equipe;
+import tommy_parfait.projet.cpoo.elements.Gradient;
+import tommy_parfait.projet.cpoo.elements.Vulnerable;
+import tommy_parfait.projet.cpoo.gradient.GradientClassique;
 import tommy_parfait.projet.cpoo.gui.LiquidWar;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -7,10 +12,18 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import tommy_parfait.projet.cpoo.gui.MenuView;
 import javafx.scene.control.Alert;
+import tommy_parfait.projet.cpoo.model.CurseurImpl;
+import tommy_parfait.projet.cpoo.model.Particule;
+import tommy_parfait.projet.cpoo.model.Team;
 import tommy_parfait.projet.cpoo.utils.GameMode;
 
 public class Main extends Application {
     private Stage primaryStage;
+
+    private final Curseur.CurseurBuilder curseurBuilder = CurseurImpl::builder;
+    private final Gradient.GradientBuilder gradientBuilder = GradientClassique::of;
+    private final Equipe.EquipeBuilder teamBuilder = Team::build;
+    private final Vulnerable.VulnerableBuilder vulnerableBuilder = Particule::new;
 
     @Override
     public void start(Stage primaryStage) {
@@ -57,7 +70,7 @@ public class Main extends Application {
      * Bascule vers la scène de jeu
      */
     private void lancerLeJeu(GameMode mode) {
-        LiquidWar game = new LiquidWar(mode);
+        LiquidWar game = new LiquidWar(mode, curseurBuilder, gradientBuilder, teamBuilder, vulnerableBuilder);
 
         StackPane root = new StackPane();
         root.getChildren().add(game);

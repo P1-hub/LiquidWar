@@ -8,15 +8,9 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.image.WritableImage;
 
-import tommy_parfait.projet.cpoo.elements.Element;
-import tommy_parfait.projet.cpoo.gradient.Gradient;
-import tommy_parfait.projet.cpoo.gradient.GradientClassique;
+import tommy_parfait.projet.cpoo.elements.*;
 import tommy_parfait.projet.cpoo.grille.GrilleImpl;
-import tommy_parfait.projet.cpoo.grille.GrilleJeu;
-import tommy_parfait.projet.cpoo.model.Particule;
-import tommy_parfait.projet.cpoo.model.Team;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
-import tommy_parfait.projet.cpoo.model.Curseur;
 import tommy_parfait.projet.cpoo.utils.GameMode;
 
 import java.util.ArrayList;
@@ -47,24 +41,33 @@ public final class LiquidWar extends Canvas {
     /**
      * Définit le nombre de mise à jour par seconde
      */
-    public static final int UPDATE_RATE = 60;
+    public static final int UPDATE_RATE = 120;
 
     private final GraphicsContext gc;
     private final GameMode gameMode;
     private boolean z, q, s, d;
     private boolean up, down, left, right;
 
-    private List<Team> teams;
-    private List<Particule> particules;
+    private List<Equipe> teams;
+    private List<Vulnerable> particules;
     private GrilleJeu<Element> grilleOccupation;
-    private Team teamDeplace = null;
-    private final Gradient.GradientBuilder builder = GradientClassique::of;
+    private Equipe teamDeplace = null;
     private WritableImage backgroundImage;
 
-    public LiquidWar(GameMode gameMode) {
+    private final Curseur.CurseurBuilder curseurBuilder;
+    private final Gradient.GradientBuilder gradientBuilder;
+    private final Equipe.EquipeBuilder equipeBuilder;
+    private final Vulnerable.VulnerableBuilder vulnerableBuilder;
+
+    public LiquidWar(GameMode gameMode, Curseur.CurseurBuilder curseurBuilder, Gradient.GradientBuilder gradientBuilder, Equipe.EquipeBuilder equipeBuilder, Vulnerable.VulnerableBuilder vulnerableBuilder) {
         super(SIZE * SCALE, SIZE * SCALE);
         this.gameMode = gameMode;
         this.gc = this.getGraphicsContext2D();
+
+        this.curseurBuilder = curseurBuilder;
+        this.gradientBuilder = gradientBuilder;
+        this.equipeBuilder = equipeBuilder;
+        this.vulnerableBuilder = vulnerableBuilder;
 
         this.setFocusTraversable(true);
 
@@ -73,16 +76,12 @@ public final class LiquidWar extends Canvas {
         lancerBoucleDeJeu();
     }
 
-    public LiquidWar() {
-        this(GameMode.NORMAL);
-    }
-
     private void initialiserJeu() {
         teams = new ArrayList<>();
         int positionCoin = SIZE / 4;
 
-        teams.add(new Team("Bleu", Color.CYAN, Coordonnees.of(positionCoin, positionCoin), builder));
-        teams.add(new Team("Rouge", Color.RED, Coordonnees.of(3 * positionCoin, 3 * positionCoin), builder));
+        teams.add(equipeBuilder.build("Bleu", Color.CYAN, Coordonnees.of(positionCoin, positionCoin), curseurBuilder, gradientBuilder));
+        teams.add(equipeBuilder.build("Rouge", Color.RED, Coordonnees.of(3 * positionCoin, 3 * positionCoin), curseurBuilder, gradientBuilder));
 
         particules = new ArrayList<>();
         grilleOccupation = new GrilleImpl(SIZE);
@@ -93,7 +92,7 @@ public final class LiquidWar extends Canvas {
         }
 
         Random rand = new Random();
-        for (Team t : teams) {
+        for (Equipe t : teams) {
             for (int i = 0; i < NOMBRE_PARTICULES; i++) {
                 int x, y;
                 do {
@@ -101,7 +100,7 @@ public final class LiquidWar extends Canvas {
                     y = rand.nextInt(SIZE);
                 } while (grilleOccupation.getCase(x, y) != null);
 
-                Particule p = new Particule(Coordonnees.of(x, y), t);
+                Vulnerable p = vulnerableBuilder.build(x, y, t);
                 particules.add(p);
                 grilleOccupation.setCase(x, y, p);
             }
@@ -131,7 +130,7 @@ public final class LiquidWar extends Canvas {
         if (gameMode == GameMode.NORMAL) {
             this.setOnMousePressed((MouseEvent e) -> {
                 teamDeplace = null;
-                for (Team t : teams) {
+                for (Equipe t : teams) {
                     Coordonnees actualCoords = getActualCoords(e.getX(), e.getY());
                     if (t.getCurseur().estDedans(actualCoords.getX(), actualCoords.getY())) {
                         teamDeplace = t;
@@ -158,7 +157,7 @@ public final class LiquidWar extends Canvas {
         if(gameMode == GameMode.VERSUS_IA){
             this.setOnMousePressed((MouseEvent e) -> {
                 teamDeplace = null;
-                Team t = teams.get(0);
+                Equipe t = teams.get(0);
                 Coordonnees actualCoords = getActualCoords(e.getX(), e.getY());
                 if (t.getCurseur().estDedans(actualCoords.getX(), actualCoords.getY())) {
                     teamDeplace = t;
@@ -248,7 +247,7 @@ public final class LiquidWar extends Canvas {
         tasks.forEach(ForkJoinTask::join);
     }
 
-    private void deplacerEquipeClavier(Team equipe, boolean haut, boolean bas, boolean gauche, boolean droite) {
+    private void deplacerEquipeClavier(Equipe equipe, boolean haut, boolean bas, boolean gauche, boolean droite) {
         int dx = 0, dy = 0, speed = 4;
 
         if (haut) dy -= speed;
@@ -276,12 +275,12 @@ public final class LiquidWar extends Canvas {
         gc.fillRect(0, 0, getWidth(), getHeight());
     }
 
-        for (Particule p : particules) {
+        for (Vulnerable p : particules) {
             gc.setFill(p.getCouleurRendu());
             gc.fillRect(p.getPosition().getX() * SCALE, p.getPosition().getY() * SCALE, SCALE, SCALE);
         }
 
-        for (Team t : teams) {
+        for (Equipe t : teams) {
             Curseur c = t.getCurseur();
             gc.setStroke(t.getCouleur());
             gc.setLineWidth(2 * SCALE);
@@ -296,8 +295,8 @@ public final class LiquidWar extends Canvas {
 
     private void updateIA() {
         
-        Team iaTeam = teams.get(1);
-        Team adversaire = teams.get(0);
+        Equipe iaTeam = teams.get(1);
+        Equipe adversaire = teams.get(0);
 
         Coordonnees cible = adversaire.getCurseur().centre();
         Coordonnees currentPos = iaTeam.getCurseur().centre();

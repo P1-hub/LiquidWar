@@ -5,10 +5,10 @@ import org.junit.jupiter.api.Test;
 import tommy_parfait.projet.cpoo.elements.Action;
 import tommy_parfait.projet.cpoo.elements.Element;
 import tommy_parfait.projet.cpoo.elements.Vulnerable;
-import tommy_parfait.projet.cpoo.gradient.Gradient;
+import tommy_parfait.projet.cpoo.elements.Gradient;
 import tommy_parfait.projet.cpoo.gradient.GradientClassique;
 import tommy_parfait.projet.cpoo.grille.GrilleImpl;
-import tommy_parfait.projet.cpoo.grille.GrilleJeu;
+import tommy_parfait.projet.cpoo.elements.GrilleJeu;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
 import tommy_parfait.projet.cpoo.utils.Pair;
@@ -23,8 +23,8 @@ import static tommy_parfait.projet.cpoo.utils.Formateur.formatGrille;
  */
 public class TestParticuleAction {
     private static final int nbtests = 200;
-    private final Team equipe = new Team("Test", Color.GREEN, Coordonnees.of(0, 0), null);
-    private final Team equipe2 = new Team("Test2", Color.GREEN, Coordonnees.of(0, 0), null);
+    private final Team equipe = new Team("Test", Color.GREEN, Coordonnees.of(0, 0), CurseurImpl::new, null);
+    private final Team equipe2 = new Team("Test2", Color.GREEN, Coordonnees.of(0, 0), CurseurImpl::new,null);
 
     /**
      * Crée un élément vulnérable aux coordonnées données, et le place dans la grille de jeu
@@ -89,7 +89,7 @@ public class TestParticuleAction {
      * @param tailleGrille Taille de la grille à créer
      * @param spawnJ2 Si on doit avoir deux joueurs dans la grille
      * @param memeEquipe Si les deux particules devraient être dans la même équipe ou non, n'a aucune importance si spawnJ2 vaut false
-     * @return Une configuration de test, ou {@code null} si l
+     * @return Une configuration de test, ou {@code null} s'il n'y a aucune position adjacente dans la grille
      * @see TestConfig
      */
     private TestConfig getTestConfig(int tailleGrille, boolean spawnJ2, boolean memeEquipe) {

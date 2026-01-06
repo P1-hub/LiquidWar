@@ -1,8 +1,9 @@
 package tommy_parfait.projet.cpoo.model;
 
+import tommy_parfait.projet.cpoo.elements.Curseur;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 
-public record Curseur(double radius, Coordonnees centre) {
+public record CurseurImpl(double radius, Coordonnees centre) implements Curseur {
 
     /**
      * Savoir si des coordonnées sont dans le curseur
@@ -21,6 +22,10 @@ public record Curseur(double radius, Coordonnees centre) {
      */
     public boolean estDedans(int x, int y) {
         return estDedans(Coordonnees.of(x, y));
+    }
+
+    public static Curseur builder(double radius, Coordonnees c) {
+        return new CurseurImpl(radius, c);
     }
 
 }

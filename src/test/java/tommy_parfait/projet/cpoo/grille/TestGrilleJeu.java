@@ -2,6 +2,7 @@ package tommy_parfait.projet.cpoo.grille;
 
 import org.junit.jupiter.api.Test;
 import tommy_parfait.projet.cpoo.elements.Element;
+import tommy_parfait.projet.cpoo.elements.GrilleJeu;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 
 import java.util.HashSet;

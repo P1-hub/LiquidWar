@@ -213,8 +213,8 @@ public final class LiquidWar extends Canvas {
             @Override
             public void handle(long now) {
                 try {
-                    long tempsDepuisLast = (now - tempsLastFrame) / 100_000_000;
-                    if (tempsDepuisLast >= tempsParFrame) {
+                    double tempsEcouleEnSecondes = (now - tempsLastFrame) / 1_000_000_000.0;
+                    if (tempsEcouleEnSecondes >= tempsParFrame) {
                         tempsLastFrame = now;
                         update();
                     }

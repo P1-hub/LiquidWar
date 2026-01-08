@@ -1,10 +1,9 @@
 package tommy_parfait.projet.cpoo.main;
 
-import tommy_parfait.projet.cpoo.elements.Curseur;
-import tommy_parfait.projet.cpoo.elements.Equipe;
-import tommy_parfait.projet.cpoo.elements.Gradient;
-import tommy_parfait.projet.cpoo.elements.Vulnerable;
+import javafx.scene.paint.Color;
+import tommy_parfait.projet.cpoo.elements.*;
 import tommy_parfait.projet.cpoo.gradient.GradientClassique;
+import tommy_parfait.projet.cpoo.grille.GrilleImpl;
 import tommy_parfait.projet.cpoo.gui.LiquidWar;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -15,22 +14,16 @@ import javafx.scene.control.Alert;
 import tommy_parfait.projet.cpoo.model.CurseurImpl;
 import tommy_parfait.projet.cpoo.model.Particule;
 import tommy_parfait.projet.cpoo.model.Team;
+import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.GameMode;
 import javafx.application.Platform;
 
 public class Main extends Application {
     private Stage primaryStage;
 
-    private final Curseur.CurseurBuilder curseurBuilder = CurseurImpl::builder;
-    private final Gradient.GradientBuilder gradientBuilder = GradientClassique::of;
-    private final Equipe.EquipeBuilder teamBuilder = Team::build;
-    private final Vulnerable.VulnerableBuilder vulnerableBuilder = Particule::new;
-
     @Override
     public void start(Stage primaryStage) {
-        Thread.currentThread().setUncaughtExceptionHandler((thread, throwable) -> {
-            afficherErreur(throwable);
-        });
+        Thread.currentThread().setUncaughtExceptionHandler((thread, throwable) -> afficherErreur(throwable));
         this.primaryStage = primaryStage;
         afficherMenu();
     }
@@ -74,7 +67,7 @@ public class Main extends Application {
      * Bascule vers la scène de jeu
      */
     private void lancerLeJeu(GameMode mode) {
-        LiquidWar game = new LiquidWar(mode, curseurBuilder, gradientBuilder, teamBuilder, vulnerableBuilder);
+        LiquidWar game = new LiquidWar(mode, new Data());
 
         StackPane root = new StackPane();
         root.getChildren().add(game);
@@ -100,5 +93,34 @@ public class Main extends Application {
             alert.setContentText(e.toString());
             alert.showAndWait();
         });
+    }
+
+
+    public static class Data implements LiquidWarData {
+
+        @Override
+        public Gradient gradientBuilder(GrilleJeu<Element> g, Curseur c) {
+            return GradientClassique.of(g, c);
+        }
+
+        @Override
+        public GrilleJeu<Element> gridBuilder(int size) {
+            return new GrilleImpl(size);
+        }
+
+        @Override
+        public Curseur curseurBuilder(double radius, Coordonnees c) {
+            return new CurseurImpl(radius, c);
+        }
+
+        @Override
+        public Equipe equipeBuilder(String nom, Color couleur, Coordonnees start, Curseur.CurseurBuilder curseurBuilder, Gradient.GradientBuilder gradientBuilder) {
+            return new Team(nom, couleur, start, curseurBuilder, gradientBuilder);
+        }
+
+        @Override
+        public Vulnerable vulnerableBuilder(Coordonnees c, Equipe e) {
+            return new Particule(c, e);
+        }
     }
 }

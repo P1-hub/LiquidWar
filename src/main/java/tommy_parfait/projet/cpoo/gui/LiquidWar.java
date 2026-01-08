@@ -14,7 +14,6 @@ import javafx.geometry.VPos;
 import javafx.scene.text.FontPosture;   
 
 import tommy_parfait.projet.cpoo.elements.*;
-import tommy_parfait.projet.cpoo.grille.GrilleImpl;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.GameMode;
 
@@ -46,7 +45,7 @@ public final class LiquidWar extends Canvas {
     /**
      * Définit le nombre de mise à jour par seconde
      */
-    public static final int UPDATE_RATE = 120;
+    public static final int UPDATE_RATE = 60;
 
     private final GraphicsContext gc;
     private final GameMode gameMode;
@@ -59,20 +58,14 @@ public final class LiquidWar extends Canvas {
     private Equipe teamDeplace = null;
     private WritableImage backgroundImage;
 
-    private final Curseur.CurseurBuilder curseurBuilder;
-    private final Gradient.GradientBuilder gradientBuilder;
-    private final Equipe.EquipeBuilder equipeBuilder;
-    private final Vulnerable.VulnerableBuilder vulnerableBuilder;
+    private final LiquidWarData data;
 
-    public LiquidWar(GameMode gameMode, Curseur.CurseurBuilder curseurBuilder, Gradient.GradientBuilder gradientBuilder, Equipe.EquipeBuilder equipeBuilder, Vulnerable.VulnerableBuilder vulnerableBuilder) {
+    public LiquidWar(GameMode gameMode, LiquidWarData data) {
         super(SIZE * SCALE, SIZE * SCALE);
         this.gameMode = gameMode;
         this.gc = this.getGraphicsContext2D();
 
-        this.curseurBuilder = curseurBuilder;
-        this.gradientBuilder = gradientBuilder;
-        this.equipeBuilder = equipeBuilder;
-        this.vulnerableBuilder = vulnerableBuilder;
+        this.data = data;
 
         this.setFocusTraversable(true);
 
@@ -85,11 +78,11 @@ public final class LiquidWar extends Canvas {
         teams = new ArrayList<>();
         int positionCoin = SIZE / 4;
 
-        teams.add(equipeBuilder.build("Bleu", Color.CYAN, Coordonnees.of(positionCoin, positionCoin), curseurBuilder, gradientBuilder));
-        teams.add(equipeBuilder.build("Rouge", Color.RED, Coordonnees.of(3 * positionCoin, 3 * positionCoin), curseurBuilder, gradientBuilder));
+        teams.add(data.equipeBuilder("Bleu", Color.CYAN, Coordonnees.of(positionCoin, positionCoin)));
+        teams.add(data.equipeBuilder("Rouge", Color.RED, Coordonnees.of(3 * positionCoin, 3 * positionCoin)));
 
         particules = new ArrayList<>();
-        grilleOccupation = new GrilleImpl(SIZE);
+        grilleOccupation = data.gridBuilder(SIZE);
 
         for (int x = 150; x < 250; x++) {
             grilleOccupation.setCase(x, 150, Element.MUR);
@@ -105,7 +98,7 @@ public final class LiquidWar extends Canvas {
                     y = rand.nextInt(SIZE);
                 } while (grilleOccupation.getCase(x, y) != null);
 
-                Vulnerable p = vulnerableBuilder.build(x, y, t);
+                Vulnerable p = data.vulnerableBuilder(x, y, t);
                 particules.add(p);
                 grilleOccupation.setCase(x, y, p);
             }

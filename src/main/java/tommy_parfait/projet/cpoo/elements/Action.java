@@ -4,6 +4,8 @@ import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.Direction;
 import tommy_parfait.projet.cpoo.utils.Pair;
 
+import java.util.HashSet;
+import java.util.Random;
 import java.util.Set;
 
 /**
@@ -104,7 +106,14 @@ public sealed interface Action {
          */
         private Direction execute(Vulnerable particule, Set<Direction> directions, GrilleJeu<Element> grille) {
             if (particule == null || directions == null) return null;
-            for (Direction direction : directions) {
+            int size = directions.size();
+            if (size == 0) return null;
+
+            Random r = new Random();
+            int startingValue = r.nextInt(size);
+            Direction[] d = directions.toArray(new Direction[0]);
+            for (int i = 0; i < size; i++) {
+                var direction = d[(i + startingValue) % size];
                 if (this.execute(particule, direction, grille)) return direction;
             }
 

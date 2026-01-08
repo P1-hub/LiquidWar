@@ -28,6 +28,9 @@ public class Main extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+        Thread.currentThread().setUncaughtExceptionHandler((thread, throwable) -> {
+            afficherErreur(throwable);
+        });
         this.primaryStage = primaryStage;
         afficherMenu();
     }

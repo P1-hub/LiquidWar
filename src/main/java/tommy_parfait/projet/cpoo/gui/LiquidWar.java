@@ -7,6 +7,11 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.image.WritableImage;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.scene.text.TextAlignment;
+import javafx.geometry.VPos;
+import javafx.scene.text.FontPosture;   
 
 import tommy_parfait.projet.cpoo.elements.*;
 import tommy_parfait.projet.cpoo.grille.GrilleImpl;
@@ -217,6 +222,33 @@ public final class LiquidWar extends Canvas {
             }
         };
         timer.start();
+    }
+
+    private void afficherErreurSurJeu(Exception e) {
+        double w = getWidth();
+        double h = getHeight();
+
+        gc.setFill(Color.rgb(30, 30, 30, 0.9));
+        gc.fillRect(0, 0, w, h);
+
+        gc.setTextAlign(TextAlignment.CENTER);
+        gc.setTextBaseline(VPos.CENTER);
+
+        gc.setFont(Font.font("Arial", FontWeight.BOLD, 28));
+        gc.setFill(Color.rgb(255, 80, 80)); 
+        gc.fillText("ERREUR CRITIQUE", w / 2, h / 2 - 50);
+
+        gc.setFont(Font.font("Arial", FontWeight.NORMAL, 16));
+        gc.setFill(Color.WHITE);
+        
+        String message = "Type : " + e.getClass().getSimpleName() + "\n\n" +
+                         (e.getMessage() != null ? e.getMessage() : "Pas de message d'erreur");
+
+        gc.fillText(message, w / 2, h / 2 + 10);
+
+        gc.setFont(Font.font("Arial", FontPosture.ITALIC, 12)); 
+        gc.setFill(Color.LIGHTGRAY);
+        gc.fillText("Veuillez redémarrer l'application.", w / 2, h / 2 + 80);
     }
 
     private void update() {

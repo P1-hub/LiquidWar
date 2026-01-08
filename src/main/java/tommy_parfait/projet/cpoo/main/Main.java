@@ -16,6 +16,7 @@ import tommy_parfait.projet.cpoo.model.CurseurImpl;
 import tommy_parfait.projet.cpoo.model.Particule;
 import tommy_parfait.projet.cpoo.model.Team;
 import tommy_parfait.projet.cpoo.utils.GameMode;
+import javafx.application.Platform;
 
 public class Main extends Application {
     private Stage primaryStage;
@@ -85,5 +86,16 @@ public class Main extends Application {
 
     public static void main(String[] args) {
         launch(args);
+    }
+
+    private void afficherErreur(Throwable e) {
+        e.printStackTrace();
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Erreur");
+            alert.setHeaderText("Une erreur est survenue");
+            alert.setContentText(e.toString());
+            alert.showAndWait();
+        });
     }
 }

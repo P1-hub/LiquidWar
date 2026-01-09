@@ -50,13 +50,14 @@ public final class Team implements Equipe {
     }
 
     @Override
-    public void recalculerGradient(GrilleJeu<Element> grille) {
-        if (!aChange) return;
+    public Gradient recalculerGradient(GrilleJeu<Element> grille) {
+        if (!aChange) return gradient;
 
         try {
             lock.writeLock().lock();
             this.gradient = gradientBuilder.build(grille, this.curseur);
             aChange = false;
+            return gradient;
         } finally {
             lock.writeLock().unlock();
         }

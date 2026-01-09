@@ -18,7 +18,7 @@ public interface Equipe {
      * Recalcule un gradient à partir d'une grille de jeu et de la position du curseur actuel
      * @param grilleJeu La grille du jeu
      */
-    void recalculerGradient(GrilleJeu<Element> grilleJeu);
+    Gradient recalculerGradient(GrilleJeu<Element> grilleJeu);
 
     /**
      * Retourne le nom de l'équipe

@@ -18,6 +18,7 @@ import tommy_parfait.projet.cpoo.utils.Coordonnees;
 import tommy_parfait.projet.cpoo.utils.GameMode;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.ForkJoinTask;
@@ -260,8 +261,14 @@ public final class LiquidWar extends Canvas {
             updateIA();
         }
 
-        forEachAsyncSync(teams, team -> team.recalculerGradient(grilleOccupation));
         forEachAsyncSync(particules, p -> p.agir(p.getEquipe().getGradient(), grilleOccupation));
+        HashMap<Equipe, ForkJoinTask<Gradient>> gradients = new HashMap<>();
+        teams.forEach(it -> gradients.put(it, getTask(it)));
+        forEachAsyncSync(particules, p -> p.agir(gradients.get(p.getEquipe()).join(), grilleOccupation));
+    }
+
+    private ForkJoinTask<Gradient> getTask(Equipe e) {
+        return ForkJoinTask.adapt(() -> e.recalculerGradient(grilleOccupation)).fork();
     }
 
     /**

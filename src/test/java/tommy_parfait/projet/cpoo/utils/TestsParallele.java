@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.concurrent.*;
 import java.util.function.Function;
 
+/**
+ * Classe contenant diverses méthodes pour exécuter des choses en parallèle
+ */
 public class TestsParallele {
 
     private TestsParallele() {}

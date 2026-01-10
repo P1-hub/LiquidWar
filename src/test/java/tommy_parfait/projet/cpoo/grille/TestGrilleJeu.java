@@ -13,6 +13,9 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 import static tommy_parfait.projet.cpoo.utils.TestsParallele.createAndAwaitResultIndexed;
 
+/**
+ * Tests sur la grille de jeu
+ */
 public class TestGrilleJeu {
 
     /**

@@ -4,9 +4,17 @@ import tommy_parfait.projet.cpoo.elements.Element;
 import tommy_parfait.projet.cpoo.elements.Vulnerable;
 import tommy_parfait.projet.cpoo.elements.GrilleJeu;
 
+/**
+ * Permet de formatter certains éléments pour les tests
+ */
 public class Formateur {
     private Formateur() {}
 
+    /**
+     * Renvoie un String correspondant à la grille fournie
+     * @param grilleJeu La grille pour laquelle faire la représentation
+     * @return Un String qui représente la grille, avec '.' pour null, 'X' pour les murs, et 'P' pour les eléments vulnérables
+     */
     public static String formatGrille(GrilleJeu<Element> grilleJeu) {
         int taille = grilleJeu.getSize();
         StringBuilder sb = new StringBuilder();

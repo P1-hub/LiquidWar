@@ -15,10 +15,34 @@ Ce projet est basé sur le jeu 'LiquidWar', il a été réalisé pour le cours '
 - Java **21** (ou autre version supérieure)
 - Gradle **8.5** (ou autre version supérieure)
 
-
-# Utilisation
+# Dépendances
 
 ---
+
+- JUnit 5
+- JavaFX 21.0.2
+
+# Fonctionnalités
+
+---
+
+- Calcul de gradiant, via des coordonnés de départ, ou un curseur
+- Action de particules selon un gradient donné.
+- Déplacements via la souris en mode solo/contre l'IA (voir [Contrôles](#contrôles))
+- Multijoueur local à 2 joueurs
+- Déplacements via les touches du clavier en mode 2 joueurs (voir [Contrôles](#contrôles))
+- Mise à jour des objets en 60fps via plusieurs threads
+
+# Compilation & Utilisation
+
+---
+Pour compiler le projet, faire les commandes suivantes (après être placé dans la racine du projet)
+
+```
+./gradlew build
+```
+
+
 Pour lancer le projet, faire les commandes suivantes (après être placé dans la racine du projet)
 
 ```
@@ -37,7 +61,14 @@ Pour lancer le projet, faire les commandes suivantes (après être placé dans l
 
 # Tests
 
+---
+
 Différents tests sont fourni avec le projet, ils sont disponibles [ici](src/test), pour les exécuter, faire
 ```
 ./gradlew check
 ```
+
+Ces tests couvrent:
+- La grille de jeu
+- Les actions des particules
+- Le gradient

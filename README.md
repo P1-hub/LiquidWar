@@ -72,3 +72,8 @@ Ces tests couvrent:
 - La grille de jeu
 - Les actions des particules
 - Le gradient
+
+# Diagramme des classes
+
+---
+Le diagramme des classes est disponible [ici](diagramme%20des%20classes.png)

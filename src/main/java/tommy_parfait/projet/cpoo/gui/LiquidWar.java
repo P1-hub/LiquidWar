@@ -261,7 +261,6 @@ public final class LiquidWar extends Canvas {
             updateIA();
         }
 
-        forEachAsyncSync(particules, p -> p.agir(p.getEquipe().getGradient(), grilleOccupation));
         HashMap<Equipe, ForkJoinTask<Gradient>> gradients = new HashMap<>();
         teams.forEach(it -> gradients.put(it, getTask(it)));
         forEachAsyncSync(particules, p -> p.agir(gradients.get(p.getEquipe()).join(), grilleOccupation));

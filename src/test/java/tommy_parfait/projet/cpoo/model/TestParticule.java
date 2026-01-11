@@ -2,6 +2,7 @@ package tommy_parfait.projet.cpoo.model;
 
 import javafx.scene.paint.Color;
 import org.junit.jupiter.api.Test;
+import tommy_parfait.projet.cpoo.elements.Vulnerable;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 
 import java.util.Random;
@@ -18,11 +19,12 @@ public class TestParticule {
     private final Team equipe2 = new Team("Test2", Color.RED, Coordonnees.of(0, 0), CurseurImpl::new, null);
 
     private final int nbTests = 100;
+    private final Vulnerable.VulnerableBuilder builder = Particule::new;
 
     @Test
     public void testDegats() {
         for (int i = 0; i < nbTests; i++) {
-            Particule p = new Particule(Coordonnees.of(0, 0), equipe);
+            Vulnerable p = builder.build(Coordonnees.of(0, 0), equipe);
 
             double startingHealth = p.getEnergie();
             Random r = new Random();
@@ -38,7 +40,7 @@ public class TestParticule {
     @Test
     public void testSoins() {
         for (int i = 0; i < nbTests; i++) {
-            Particule p = new Particule(Coordonnees.of(0, 0), equipe);
+            Vulnerable p = builder.build(Coordonnees.of(0, 0), equipe);
             p.recevoirDegats(0.5, equipe);
 
             double startingHealth = p.getEnergie();
@@ -54,7 +56,7 @@ public class TestParticule {
 
     @Test
     public void testChangementEquipe() {
-        Particule p = new Particule(Coordonnees.of(0, 0), equipe);
+        Vulnerable p = builder.build(Coordonnees.of(0, 0), equipe);
         p.recevoirDegats(100, equipe2);
 
         assertEquals(equipe2, p.getEquipe());
@@ -65,7 +67,7 @@ public class TestParticule {
         double damagePer = 0.5 / nbTests;
         double total = damagePer * nbTests;
 
-        Particule p = new Particule(Coordonnees.of(0, 0), equipe);
+        Vulnerable p = builder.build(Coordonnees.of(0, 0), equipe);
 
         double startingHealth = p.getEnergie();
         Callable<Double> func = () -> {
@@ -89,7 +91,7 @@ public class TestParticule {
         double healingPer = 0.5 / nbTests;
         double total = healingPer * nbTests;
 
-        Particule p = new Particule(Coordonnees.of(0, 0), equipe);
+        Vulnerable p = builder.build(Coordonnees.of(0, 0), equipe);
         p.recevoirDegats(0.6, null);
 
         double startingHealth = p.getEnergie();

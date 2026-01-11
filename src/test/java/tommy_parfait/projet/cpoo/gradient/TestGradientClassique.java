@@ -9,15 +9,18 @@ import tommy_parfait.projet.cpoo.model.CurseurImpl;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
 
 import java.util.Random;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TestGradientClassique {
+    private final Function<Integer, GrilleJeu<Element>> builder = GrilleImpl::new;
+    private final Gradient.GradientBuilder gradientBuilder = GradientClassique::of;
 
     @Test
     public void testClassiqueDistance() {
-        GrilleJeu<Element> grille = new GrilleImpl(5);
+        GrilleJeu<Element> grille = builder.apply(5);
 
         Gradient g = GradientClassique.of(grille, 0, 0);
 
@@ -33,7 +36,7 @@ public class TestGradientClassique {
     @Test
     public void testClassiqueDistanceRandom() {
         Random r = new Random();
-        GrilleJeu<Element> grille = new GrilleImpl(1000);
+        GrilleJeu<Element> grille = builder.apply(1000);
 
         int startingX = r.nextInt(1000);
         int startingY = r.nextInt(1000);
@@ -71,9 +74,9 @@ public class TestGradientClassique {
                 {3, 2, 1, 2, 3},
         };
 
-        GrilleJeu<Element> grille = new GrilleImpl(5);
+        GrilleJeu<Element> grille = builder.apply(5);
         CurseurImpl c = new CurseurImpl(1, Coordonnees.of(2, 2));
-        Gradient g = GradientClassique.of(grille, c);
+        Gradient g = gradientBuilder.build(grille, c);
 
         for (int i = 1; i < 5; i++)  {
             for (int j = 1; j < 5; j++)  {
@@ -92,9 +95,9 @@ public class TestGradientClassique {
                 {2, 1, 0, 0, 0},
         };
 
-        GrilleJeu<Element> grille = new GrilleImpl(5);
+        GrilleJeu<Element> grille = builder.apply(5);
         CurseurImpl c = new CurseurImpl(1, Coordonnees.of(4, 3));
-        Gradient g = GradientClassique.of(grille, c);
+        Gradient g = gradientBuilder.build(grille, c);
 
         for (int i = 1; i < 5; i++)  {
             for (int j = 1; j < 5; j++)  {

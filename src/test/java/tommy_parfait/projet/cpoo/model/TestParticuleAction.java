@@ -6,7 +6,6 @@ import tommy_parfait.projet.cpoo.elements.Action;
 import tommy_parfait.projet.cpoo.elements.Element;
 import tommy_parfait.projet.cpoo.elements.Vulnerable;
 import tommy_parfait.projet.cpoo.elements.Gradient;
-import tommy_parfait.projet.cpoo.gradient.GradientClassique;
 import tommy_parfait.projet.cpoo.grille.GrilleImpl;
 import tommy_parfait.projet.cpoo.elements.GrilleJeu;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
@@ -14,6 +13,7 @@ import tommy_parfait.projet.cpoo.utils.Direction;
 import tommy_parfait.projet.cpoo.utils.Pair;
 
 import java.util.Random;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static tommy_parfait.projet.cpoo.utils.Formateur.formatGrille;
@@ -25,6 +25,8 @@ public class TestParticuleAction {
     private static final int nbtests = 200;
     private final Team equipe = new Team("Test", Color.GREEN, Coordonnees.of(0, 0), CurseurImpl::new, null);
     private final Team equipe2 = new Team("Test2", Color.GREEN, Coordonnees.of(0, 0), CurseurImpl::new,null);
+    private final Function<Integer, GrilleJeu<Element>> gridBuilder = GrilleImpl::new;
+    private final Vulnerable.VulnerableBuilder builder = Particule::new;
 
     /**
      * Crée un élément vulnérable aux coordonnées données, et le place dans la grille de jeu
@@ -34,7 +36,7 @@ public class TestParticuleAction {
      * @return Un élément vulnérable aux coordonnées données
      */
     private Vulnerable getParticule(Coordonnees coords, GrilleJeu<Element> grilleJeu, Team t) {
-        Vulnerable p = new Particule(coords, t);
+        Vulnerable p = builder.build(coords, t);
         if (grilleJeu != null) grilleJeu.setCase(coords, p);
         return p;
     }
@@ -82,7 +84,7 @@ public class TestParticuleAction {
      * @param p2 Premier élément vulnérable
      * @param dir La direction vers laquelle p2 a été placée comparée à p1, ou la direction restée vide si {@code p2 == null}
      */
-    private record TestConfig(GrilleJeu<Element> grilleJeu,  Gradient gradient, Vulnerable p1, Vulnerable p2,  Direction dir) {}
+    private record TestConfig(GrilleJeu<Element> grilleJeu, Gradient gradient, Vulnerable p1, Vulnerable p2, Direction dir) {}
 
     /**
      * Renvoie une configuration de test avec 2 particules côte à côte
@@ -94,8 +96,8 @@ public class TestParticuleAction {
      */
     private TestConfig getTestConfig(int tailleGrille, boolean spawnJ2, boolean memeEquipe) {
         Random r = new Random();
-        GrilleJeu<Element> grille = new GrilleImpl(tailleGrille);
-        Gradient g = GradientClassique.of(grille, r.nextInt(tailleGrille), r.nextInt(tailleGrille));
+        GrilleJeu<Element> grille = gridBuilder.apply(tailleGrille);
+        Gradient g = GradientCoords.of(grille, r.nextInt(tailleGrille), r.nextInt(tailleGrille));
 
         // Place deux particules côtes à côtes dans une direction aléatoire
         Coordonnees startingCoords = Coordonnees.of(r.nextInt(tailleGrille), r.nextInt(tailleGrille));

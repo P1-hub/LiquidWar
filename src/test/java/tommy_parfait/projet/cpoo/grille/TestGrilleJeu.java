@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static tommy_parfait.projet.cpoo.utils.TestsParallele.createAndAwaitResultIndexed;
@@ -17,6 +18,7 @@ import static tommy_parfait.projet.cpoo.utils.TestsParallele.createAndAwaitResul
  * Tests sur la grille de jeu
  */
 public class TestGrilleJeu {
+    private final Function<Integer, GrilleJeu<Element>> gridBuilder = GrilleImpl::new;
 
     /**
      * Place des éléments aléatoires dans une grille de Jeu
@@ -54,7 +56,7 @@ public class TestGrilleJeu {
 
     @Test
     public void testSetGet() {
-        GrilleJeu<Element> grille = new GrilleImpl(10);
+        GrilleJeu<Element> grille = gridBuilder.apply(10);
 
         Element element1 = () -> false;
         Element element2 = () -> true;
@@ -74,7 +76,7 @@ public class TestGrilleJeu {
 
     @Test
     public void testEstDedans() {
-        GrilleJeu<Element> grille = new GrilleImpl(10);
+        GrilleJeu<Element> grille = gridBuilder.apply(10);
 
         Random r = new Random();
 
@@ -95,7 +97,7 @@ public class TestGrilleJeu {
 
     @Test
     public void testGet() {
-        GrilleJeu<Element> grille = new GrilleImpl(10);
+        GrilleJeu<Element> grille = gridBuilder.apply(10);
 
         Random r = new Random();
         Element e = () -> false;
@@ -125,7 +127,7 @@ public class TestGrilleJeu {
 
     @Test
     public void testMurs() {
-        GrilleJeu<Element> grille = new GrilleImpl(10);
+        GrilleJeu<Element> grille = gridBuilder.apply(10);
 
         Element mur = () -> true;
         Element nonMur = () -> false;
@@ -153,7 +155,7 @@ public class TestGrilleJeu {
     @Test
     public void testDeplacementAsync() {
         int nbthreads = 100;
-        GrilleImpl grille = new GrilleImpl(nbthreads);
+        GrilleJeu<Element> grille = gridBuilder.apply(nbthreads);
 
         for (int i = 0; i < nbthreads; i++) {
             grille.setCase(0, i, () -> true);

@@ -79,7 +79,7 @@ public final class LiquidWar extends Canvas {
         teams = new ArrayList<>();
         int positionCoin = SIZE / 4;
 
-        teams.add(data.equipeBuilder("Bleu", Color.CYAN, Coordonnees.of(positionCoin, positionCoin)));
+        teams.add(data.equipeBuilder("Bleu", Color.BLUE, Coordonnees.of(positionCoin, positionCoin)));
         teams.add(data.equipeBuilder("Rouge", Color.RED, Coordonnees.of(3 * positionCoin, 3 * positionCoin)));
 
         particules = new ArrayList<>();

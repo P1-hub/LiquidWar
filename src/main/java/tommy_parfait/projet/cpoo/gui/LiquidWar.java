@@ -87,12 +87,45 @@ public final class LiquidWar extends Canvas {
         particules = new ArrayList<>();
         grilleOccupation = data.gridBuilder(SIZE);
 
-        for (int x = 150; x < 250; x++) {
-            grilleOccupation.setCase(x, 150, Element.MUR);
-            grilleOccupation.setCase(x, 250, Element.MUR);
+        Random rand = new Random();
+        int nombreDeMurs = 3;
+        int safeRadius = 50;
+        int epaisseur = 2;
+
+        int mursPlaces = 0;
+        int tentatives = 0;
+
+        while (mursPlaces < nombreDeMurs && tentatives < 1000) {
+            tentatives++;
+            boolean estVertical = rand.nextBoolean();
+            int longueur = rand.nextInt(20, 150);
+            
+            int largeur = estVertical ? epaisseur : longueur;
+            int hauteur = estVertical ? longueur : epaisseur;
+
+            int x = rand.nextInt(SIZE - largeur);
+            int y = rand.nextInt(SIZE - hauteur);
+            
+            boolean positionValide = true;
+            for (Equipe t : teams) {
+                Coordonnees posJoueur = t.getCurseur().centre();
+                if (posJoueur.getX() > x - safeRadius && posJoueur.getX() < x + largeur + safeRadius &&
+                    posJoueur.getY() > y - safeRadius && posJoueur.getY() < y + hauteur + safeRadius) {
+                    positionValide = false;
+                    break;
+                }
+            }
+
+            if (!positionValide) continue;
+
+            for (int dx = 0; dx < largeur; dx++) {
+                for (int dy = 0; dy < hauteur; dy++) {
+                    grilleOccupation.setCase(x + dx, y + dy, Element.MUR);
+                }
+            }
+            mursPlaces++;
         }
 
-        Random rand = new Random();
         for (Equipe t : teams) {
             for (int i = 0; i < NOMBRE_PARTICULES; i++) {
                 int x, y;

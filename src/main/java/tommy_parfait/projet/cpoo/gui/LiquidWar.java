@@ -12,6 +12,8 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 import javafx.geometry.VPos;
 import javafx.scene.text.FontPosture;   
+import javafx.scene.effect.BlurType;
+import javafx.scene.effect.DropShadow;
 
 import tommy_parfait.projet.cpoo.elements.*;
 import tommy_parfait.projet.cpoo.utils.Coordonnees;
@@ -108,9 +110,17 @@ public final class LiquidWar extends Canvas {
         Canvas tempCanvas = new Canvas(SIZE * SCALE, SIZE * SCALE);
         GraphicsContext tempGc = tempCanvas.getGraphicsContext2D();
 
-        tempGc.setFill(Color.BLACK);
+        tempGc.setFill(Color.rgb(10, 10, 20));
         tempGc.fillRect(0, 0, tempCanvas.getWidth(), tempCanvas.getHeight());
+
+        DropShadow glow = new DropShadow();
+        glow.setColor(Color.CYAN);
+        glow.setRadius(10);
+        glow.setSpread(0.4);
+        glow.setBlurType(BlurType.GAUSSIAN);
+        tempGc.setEffect(glow);
         tempGc.setFill(Color.WHITE);
+
         for (int x = 0; x < SIZE; x++) {
             for (int y = 0; y < SIZE; y++) {
                 if (grilleOccupation.estMur(x, y)) {
@@ -118,8 +128,13 @@ public final class LiquidWar extends Canvas {
                 }
             }
         }
+
+        tempGc.setEffect(null);
+
         this.backgroundImage = tempCanvas.snapshot(null, null);
+
     }
+    
 
     private Coordonnees getActualCoords(double x, double y) {
         return Coordonnees.of((int) x / SCALE, (int) y / SCALE);
